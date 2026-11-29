@@ -1,0 +1,1 @@
+// Controller layer of the photos module (albums, upload links, confirm, view, delete, move, reset link, pause uploads): reads the request, calls one service function, sends the answer. Empty until the feature is built.

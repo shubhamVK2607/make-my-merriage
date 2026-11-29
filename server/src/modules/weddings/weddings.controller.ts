@@ -1,0 +1,1 @@
+// Controller layer of the weddings module (wedding setup and settings, publish, theme, dashboard numbers, preview as guest): reads the request, calls one service function, sends the answer. Empty until the feature is built.

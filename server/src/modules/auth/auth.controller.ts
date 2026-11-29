@@ -1,0 +1,1 @@
+// Controller layer of the auth module (sign up, login, password reset, email verification, account): reads the request, calls one service function, sends the answer. Empty until the feature is built.

@@ -1,0 +1,1 @@
+// Controller layer of the invitations module (personal links, WhatsApp text, invitation emails, email history): reads the request, calls one service function, sends the answer. Empty until the feature is built.

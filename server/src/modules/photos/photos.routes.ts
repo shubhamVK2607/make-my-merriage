@@ -1,0 +1,1 @@
+// Route layer of the photos module (albums, upload links, confirm, view, delete, move, reset link, pause uploads): connects URLs and middleware to controller functions. Empty until the feature is built.

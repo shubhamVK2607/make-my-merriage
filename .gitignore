@@ -1,0 +1,13 @@
+# Files git must never track: installed packages, build output, logs and secrets.
+node_modules/
+dist/
+coverage/
+.vite/
+*.log
+*.tsbuildinfo
+.DS_Store
+
+# Secrets: create .env yourself from .env.example. Never commit it.
+.env
+.env.*
+!.env.example

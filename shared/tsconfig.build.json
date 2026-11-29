@@ -1,0 +1,11 @@
+// Build settings for the shared package: compiles src/ to dist/ (tests left out). Used by the production server.
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": ["src"],
+  "exclude": ["src/**/*.test.ts"]
+}

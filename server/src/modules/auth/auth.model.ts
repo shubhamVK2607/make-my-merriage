@@ -1,0 +1,1 @@
+// Model layer of the auth module (sign up, login, password reset, email verification, account): Mongoose schema and database access, every query limited by weddingId. Empty until the feature is built.

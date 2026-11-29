@@ -1,0 +1,1 @@
+// Controller layer of the guestPage module (read model for the guest page, invalid-link and not-live states): reads the request, calls one service function, sends the answer. Empty until the feature is built.

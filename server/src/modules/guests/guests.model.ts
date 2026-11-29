@@ -1,0 +1,1 @@
+// Model layer of the guests module (guest families, bulk actions, invitation grid, search, CSV export): Mongoose schema and database access, every query limited by weddingId. Empty until the feature is built.

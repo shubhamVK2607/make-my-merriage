@@ -1,0 +1,11 @@
+// TypeScript settings for the shared package (type checking, tests included). The build uses tsconfig.build.json.
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "types": [],
+    "noEmit": true
+  },
+  "include": ["src", "vitest.config.ts"]
+}

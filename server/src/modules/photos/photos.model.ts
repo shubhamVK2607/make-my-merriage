@@ -1,0 +1,1 @@
+// Model layer of the photos module (albums, upload links, confirm, view, delete, move, reset link, pause uploads): Mongoose schema and database access, every query limited by weddingId. Empty until the feature is built.

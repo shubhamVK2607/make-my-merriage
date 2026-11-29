@@ -1,0 +1,1 @@
+// Controller layer of the rsvp module (reply rules used by the guest page and by organizers recording a reply): reads the request, calls one service function, sends the answer. Empty until the feature is built.

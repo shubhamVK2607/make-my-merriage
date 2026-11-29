@@ -1,0 +1,1 @@
+// Model layer of the guestPage module (read model for the guest page, invalid-link and not-live states): Mongoose schema and database access, every query limited by weddingId. Empty until the feature is built.

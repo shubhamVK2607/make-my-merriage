@@ -1,0 +1,189 @@
+// Option lists, limits and fixed values used by the database, the API and the screens.
+// Sources: database document sections 5 and 2, API document section 2, PRD section 14.
+// Only the stored values live here. The words shown on screen live in client/src/locales.
+
+// ---------- Short option lists (database document 5.1) ----------
+
+export const SIDES = ['bride', 'groom'] as const;
+export const ROLES = ['owner', 'organizer'] as const;
+export const THEMES = ['celebration', 'traditional', 'royal'] as const;
+export const DEFAULT_THEME = 'traditional' satisfies (typeof THEMES)[number];
+export const WEBSITE_STATUSES = ['draft', 'published'] as const;
+export const ORGANIZER_INVITE_STATUSES = ['pending', 'accepted', 'cancelled', 'expired'] as const;
+export const INVITE_STATUSES = ['notSent', 'sent', 'failed'] as const;
+export const RSVP_STATUSES = ['pending', 'yes', 'no'] as const;
+/** Who replied or uploaded: used by `repliedByType` and `uploadedByType`. */
+export const ACTOR_TYPES = ['guest', 'user'] as const;
+export const EMAIL_TYPES = [
+  'verifyEmail',
+  'resetPassword',
+  'organizerInvite',
+  'guestInvitation',
+  'rsvpReminder',
+  'photoDeletionNotice',
+] as const;
+export const EMAIL_STATUSES = ['queued', 'sending', 'sent', 'failed'] as const;
+export const EMAIL_TRIGGERS = ['system', 'auto', 'manual'] as const;
+export const TASK_STATUSES = ['todo', 'inProgress', 'done'] as const;
+export const VENDOR_STATUSES = ['shortlisted', 'booked', 'cancelled'] as const;
+export const PHOTO_SOURCES = ['family', 'photoLink', 'app'] as const;
+export const JOB_RUN_STATUSES = ['running', 'succeeded', 'failed'] as const;
+export const AUTH_TOKEN_TYPES = ['verifyEmail', 'resetPassword'] as const;
+
+/** Worked out from a family's rsvpSummary (database document 4.8). Not stored. */
+export const REPLY_STATUSES = ['noEvents', 'noReply', 'someReplied', 'allReplied'] as const;
+/** Invitation status shown to the couple. `noEmail` is not stored (database document 4.8). */
+export const INVITE_DISPLAY_STATUSES = ['notSent', 'sent', 'failed', 'noEmail'] as const;
+
+// ---------- Categories (database document 5.2 and 5.3) ----------
+
+export const EXPENSE_CATEGORIES = [
+  'venue',
+  'catering',
+  'decorFlowers',
+  'clothesJewellery',
+  'photoVideo',
+  'panditRituals',
+  'musicEntertainment',
+  'giftsFavours',
+  'transport',
+  'invitationsPrinting',
+  'makeupMehndi',
+  'miscellaneous',
+] as const;
+
+export const VENDOR_CATEGORIES = [
+  'venue',
+  'caterer',
+  'decorator',
+  'photographer',
+  'videographer',
+  'makeupArtist',
+  'mehndiArtist',
+  'pandit',
+  'bandDj',
+  'tentHouse',
+  'transport',
+  'invitationPrinter',
+  'florist',
+  'jeweller',
+  'clothesTailor',
+  'other',
+] as const;
+
+// ---------- Website address (slug) rules (database document 4.4 and 5.4) ----------
+
+export const RESERVED_SLUGS = [
+  'www',
+  'app',
+  'api',
+  'login',
+  'signup',
+  'admin',
+  'help',
+  'mail',
+  'p',
+  'g',
+  'static',
+  'assets',
+  'health',
+  'jobs',
+  'webhooks',
+  'support',
+  'blog',
+  'docs',
+] as const;
+
+export const SLUG_MIN_LENGTH = 3;
+export const SLUG_MAX_LENGTH = 40;
+/** Lowercase letters, digits and hyphens, not starting or ending with a hyphen. */
+export const SLUG_PATTERN = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/;
+
+// ---------- Tokens (architecture document 7.4) ----------
+
+export const TOKENS = {
+  familyPrefixMaxLength: 12,
+  familyRandomLength: 8,
+  photoTokenLength: 12,
+} as const;
+
+// ---------- Count limits (PRD section 14, database document 5.5) ----------
+
+export const LIMITS = {
+  ownersPerWedding: 2,
+  organizersPerWedding: 10,
+  eventsPerWedding: 30,
+  scheduleItemsPerEvent: 30,
+  familiesPerWedding: 1000,
+  membersPerFamily: 50,
+  tasksPerWedding: 500,
+  expensesPerWedding: 1000,
+  vendorsPerWedding: 100,
+  liveStreamsPerWedding: 5,
+  eventsOnCard: 5,
+  /** Default only. The real value is the PHOTO_LIMIT_PER_WEDDING setting. */
+  photosPerWedding: 1000,
+  photoWarningAt: 900,
+  photosPerBatch: 20,
+  /** Default only. The real value is the PHOTO_DAILY_LIMIT_PER_DEVICE setting. */
+  photosPerDevicePerDay: 100,
+  bulkIdsMax: 500,
+} as const;
+
+// ---------- Sizes in bytes ----------
+
+export const SIZES = {
+  /** Before the phone resizes it (PRD 7.14). */
+  originalPhotoMaxBytes: 15 * 1024 * 1024,
+  /** After the phone resizes it (API decision 6). */
+  storedPhotoMaxBytes: 5_000_000,
+  cardImageMaxBytes: 1_500_000,
+  requestBodyMax: '1mb',
+} as const;
+
+// ---------- Times and validity ----------
+
+export const TIME_ZONE = 'Asia/Kolkata';
+
+export const VALIDITY = {
+  organizerInviteDays: 7,
+  passwordResetMinutes: 60,
+  emailVerificationHours: 24,
+  uploadLinkMinutes: 10,
+  photoViewLinkMinutes: 60,
+  manualReminderGapHours: 24,
+  reminderStopDaysBeforeEvent: 3,
+  photoRetentionDays: 365,
+  photoNoticeDaysBefore: 30,
+} as const;
+
+// ---------- Reminder settings (PRD 7.9, database document 4.4) ----------
+
+export const REMINDER_DEFAULTS = {
+  enabled: true,
+  firstAfterDays: 7,
+  repeatDays: 7,
+  maxCount: 3,
+} as const;
+
+export const REMINDER_RANGES = {
+  firstAfterDays: { min: 1, max: 30 },
+  repeatDays: { min: 1, max: 30 },
+  maxCount: { min: 1, max: 5 },
+} as const;
+
+// ---------- Money (database document 2, API document 2.6) ----------
+
+export const MONEY = {
+  min: 0.01,
+  max: 99_999_999,
+  decimals: 2,
+} as const;
+
+// ---------- Lists (API document 2.5) ----------
+
+export const PAGING = {
+  defaultLimit: 50,
+  maxLimit: 100,
+  photoDefaultLimit: 60,
+} as const;

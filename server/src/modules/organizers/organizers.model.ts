@@ -1,0 +1,1 @@
+// Model layer of the organizers module (invite, accept, remove and list owners and organizers): Mongoose schema and database access, every query limited by weddingId. Empty until the feature is built.

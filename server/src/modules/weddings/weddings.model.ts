@@ -1,0 +1,1 @@
+// Model layer of the weddings module (wedding setup and settings, publish, theme, dashboard numbers, preview as guest): Mongoose schema and database access, every query limited by weddingId. Empty until the feature is built.

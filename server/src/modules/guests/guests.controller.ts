@@ -1,0 +1,1 @@
+// Controller layer of the guests module (guest families, bulk actions, invitation grid, search, CSV export): reads the request, calls one service function, sends the answer. Empty until the feature is built.

@@ -1,0 +1,38 @@
+{
+  "app": {
+    "name": "Make My Marriage"
+  },
+  "placeholder": {
+    "note": "This page is a placeholder. It will be built later."
+  },
+  "pages": {
+    "landing": "Landing page",
+    "login": "Log in",
+    "signup": "Sign up",
+    "forgot": "Forgot password",
+    "reset": "Reset password",
+    "verifyEmail": "Verify email",
+    "acceptInvite": "Accept organizer invitation",
+    "setup": "Wedding setup",
+    "dashboard": "Dashboard",
+    "events": "Events",
+    "eventDetail": "Event detail",
+    "guests": "Guests",
+    "guestGrid": "Invitation grid",
+    "familyDetail": "Family detail",
+    "invitations": "Invitations and reminders",
+    "card": "Digital invitation card",
+    "tasks": "Tasks",
+    "expenses": "Expenses",
+    "vendors": "Vendors",
+    "live": "Live stream",
+    "photos": "Photos",
+    "organizers": "Organizers",
+    "settings": "Settings",
+    "account": "Account",
+    "guestPage": "Guest page",
+    "photoPage": "Photo page",
+    "invitationOnly": "Invitation only",
+    "notFound": "Page not found"
+  }
+}

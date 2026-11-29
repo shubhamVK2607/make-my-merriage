@@ -1,0 +1,1 @@
+// Model layer of the invitations module (personal links, WhatsApp text, invitation emails, email history): Mongoose schema and database access, every query limited by weddingId. Empty until the feature is built.

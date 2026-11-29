@@ -1,0 +1,1 @@
+// Model layer of the events module (events, schedules, the Mithila template, per-event guest lists): Mongoose schema and database access, every query limited by weddingId. Empty until the feature is built.

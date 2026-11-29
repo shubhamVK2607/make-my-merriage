@@ -1,0 +1,1 @@
+// Controller layer of the organizers module (invite, accept, remove and list owners and organizers): reads the request, calls one service function, sends the answer. Empty until the feature is built.

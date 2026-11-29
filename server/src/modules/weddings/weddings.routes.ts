@@ -1,0 +1,1 @@
+// Route layer of the weddings module (wedding setup and settings, publish, theme, dashboard numbers, preview as guest): connects URLs and middleware to controller functions. Empty until the feature is built.

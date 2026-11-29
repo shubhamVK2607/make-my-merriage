@@ -1,0 +1,1 @@
+// Model layer of the rsvp module (reply rules used by the guest page and by organizers recording a reply): Mongoose schema and database access, every query limited by weddingId. Empty until the feature is built.

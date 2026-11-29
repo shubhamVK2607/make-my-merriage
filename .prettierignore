@@ -1,0 +1,6 @@
+# Files Prettier must not touch. docs/ is ignored so the source documents are never reformatted.
+node_modules
+**/dist
+coverage
+package-lock.json
+docs

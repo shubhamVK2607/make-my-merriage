@@ -1,0 +1,1 @@
+// Service layer of the photos module (albums, upload links, confirm, view, delete, move, reset link, pause uploads): holds the business rules and decides what to save. Empty until the feature is built.

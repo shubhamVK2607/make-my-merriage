@@ -1,0 +1,11 @@
+// TypeScript settings for the server (type checking, tests included). The build uses tsconfig.build.json.
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "types": ["node"],
+    "noEmit": true
+  },
+  "include": ["src", "test", "vitest.config.ts"]
+}

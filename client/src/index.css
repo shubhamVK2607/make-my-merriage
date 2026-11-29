@@ -1,0 +1,35 @@
+/* Global styles: Tailwind, the planning app design tokens (as CSS variables) and the breakpoints.
+   Phone is the default (up to 599 px); `tablet:` starts at 600 px and `desktop:` at 1024 px (PRD section 4). */
+@import 'tailwindcss';
+
+@theme {
+  /* Remove Tailwind's default breakpoints and use the ones from the PRD. */
+  --breakpoint-*: initial;
+  --breakpoint-tablet: 37.5rem;
+  --breakpoint-desktop: 64rem;
+
+  /* Planning app colours. Use them as bg-stone, border-card-border, text-ink, and so on. */
+  --color-stone: #f7f5f2;
+  --color-card-border: #e8e3dd;
+  --color-ink: #1e2230;
+  --color-ink-secondary: #5b6170;
+  --color-burgundy: #6e1f34;
+  --color-teal: #0f766e;
+  --color-error: #d92d20;
+
+  /* Fonts: Inter for text, Fraunces for headings (font-sans and font-display). */
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --font-display: 'Fraunces Variable', Georgia, serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-stone);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  body {
+    font-size: 1rem;
+  }
+}

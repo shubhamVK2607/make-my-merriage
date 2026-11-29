@@ -1,0 +1,1 @@
+// Controller layer of the events module (events, schedules, the Mithila template, per-event guest lists): reads the request, calls one service function, sends the answer. Empty until the feature is built.
