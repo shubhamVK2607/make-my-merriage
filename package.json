@@ -16,7 +16,7 @@
     "dev": "concurrently --names server,client --prefix-colors blue,magenta \"npm run dev -w server\" \"npm run dev -w client\"",
     "build": "npm run build -w shared && npm run build -w server && npm run build -w client",
     "start": "node --env-file-if-exists=.env server/dist/server.js",
-    "test": "npm run test -w shared && npm run test -w server",
+    "test": "npm run test -w shared && npm run test -w server && npm run test -w client",
     "e2e": "node -e \"console.log('Browser tests are not set up yet. Playwright is added with the first real flow.')\"",
     "lint": "eslint .",
     "typecheck": "npm run typecheck --workspaces",

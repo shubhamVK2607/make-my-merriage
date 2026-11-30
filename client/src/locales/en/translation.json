@@ -585,5 +585,78 @@
     "photoPage": "Photo page",
     "invitationOnly": "Invitation only",
     "notFound": "Page not found"
+  },
+  "components": {
+    "password": {
+      "show": "Show password",
+      "hide": "Hide password"
+    }
+  },
+  "auth": {
+    "backHome": "Back to home",
+    "legal": {
+      "label": "Legal",
+      "privacy": "Privacy policy",
+      "terms": "Terms"
+    },
+    "switch": {
+      "label": "Log in or sign up",
+      "login": "Log in",
+      "signup": "Sign up"
+    },
+    "brand": {
+      "line1": "Every ceremony.",
+      "line2": "Every guest.",
+      "line3": "One place.",
+      "subtitle": "Plan every event and collect every reply, in one calm place.",
+      "privateNote": "Private by design. Guests need no account."
+    },
+    "replies": {
+      "title": "Replies",
+      "percent": "{{percent}}%",
+      "replied": "{{replied}} of {{total}} families replied",
+      "waiting_one": "{{count}} family still to reply",
+      "waiting_other": "{{count}} families still to reply",
+      "activityInitials": "SF",
+      "activity": "Sharma Family said Yes to Haldi",
+      "activityTime": "2 hours ago"
+    },
+    "fields": {
+      "email": "Email",
+      "emailPlaceholder": "you@example.com",
+      "password": "Password",
+      "passwordPlaceholder": "••••••••••••"
+    },
+    "login": {
+      "title": "Welcome back",
+      "subtitle": "Enter your details to open your wedding.",
+      "forgot": "Forgot password?",
+      "forgotSoon": "Coming soon. Password reset is not ready yet.",
+      "submit": "Log in",
+      "submitting": "Logging in...",
+      "newHere": "New here?",
+      "createAccount": "Create an account",
+      "invalidCredentials": "That email or password is not right. Please try again.",
+      "rateLimited_one": "Too many attempts. Please try again in {{count}} minute.",
+      "rateLimited_other": "Too many attempts. Please try again in {{count}} minutes.",
+      "retryIn": "You can try again in {{time}}",
+      "sessionEnded": "Your session has ended. Please log in again."
+    },
+    "signup": {
+      "title": "Create your account",
+      "subtitle": "It takes less than a minute.",
+      "comingSoon": "Sign up is coming in the next step.",
+      "haveAccount": "Already have an account?",
+      "logIn": "Log in"
+    },
+    "errors": {
+      "server": "Something went wrong on our side. Please try again."
+    }
+  },
+  "validation": {
+    "emailInvalid": "Enter a valid email address",
+    "emailTooLong": "This email address is too long",
+    "passwordRequired": "Enter your password",
+    "passwordTooLong": "This password is too long"
   }
 }

@@ -13,7 +13,13 @@ export default defineConfig(
   js.configs.recommended,
   tseslint.configs.recommended,
   {
-    files: ['server/**/*.ts', 'shared/**/*.ts', '*.js', 'client/vite.config.ts'],
+    files: [
+      'server/**/*.ts',
+      'shared/**/*.ts',
+      '*.js',
+      'client/vite.config.ts',
+      'client/vitest.config.ts',
+    ],
     languageOptions: { globals: globals.node },
   },
   {

@@ -2,12 +2,16 @@
 // Each one shows a placeholder until its real screen is built.
 import type { ReactNode } from 'react';
 import { createBrowserRouter } from 'react-router';
+import { AuthPage } from '@/features/auth/AuthPage';
 import { LandingPage } from '@/features/landing/LandingPage';
 import { PlaceholderPage } from './PlaceholderPage';
 
 // Pages that are already built. Every other path shows the placeholder.
+// Sign up shares the Log in screen; its form comes in the next step (it shows a note until then).
 const builtPages: Record<string, ReactNode> = {
   '/': <LandingPage />,
+  '/app/login': <AuthPage mode="login" />,
+  '/app/signup': <AuthPage mode="signup" />,
 };
 
 const pages: { path: string; nameKey: string }[] = [

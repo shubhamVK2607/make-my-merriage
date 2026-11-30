@@ -8,15 +8,24 @@ export class ApiError extends Error {
   readonly status: number;
   readonly details: ApiErrorBody['error']['details'];
   readonly requestId: string | undefined;
+  /** Seconds to wait, from the `Retry-After` header of a RATE_LIMITED answer. */
+  readonly retryAfterSeconds: number | undefined;
 
-  constructor(status: number, body: ApiErrorBody['error']) {
+  constructor(status: number, body: ApiErrorBody['error'], retryAfterSeconds?: number) {
     super(body.message);
     this.name = 'ApiError';
     this.status = status;
     this.code = body.code;
     this.details = body.details;
     this.requestId = body.requestId;
+    this.retryAfterSeconds = retryAfterSeconds;
   }
+}
+
+/** Reads `Retry-After` as whole seconds. Missing or not a number gives undefined. */
+function readRetryAfter(response: Response): number | undefined {
+  const seconds = Number(response.headers.get('Retry-After'));
+  return Number.isFinite(seconds) && seconds > 0 ? Math.ceil(seconds) : undefined;
 }
 
 export interface ApiFetchOptions {
@@ -49,7 +58,9 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
 
   if (!response.ok) {
     const error = (data as Partial<ApiErrorBody> | undefined)?.error;
-    if (error && isErrorCode(error.code)) throw new ApiError(response.status, error);
+    if (error && isErrorCode(error.code)) {
+      throw new ApiError(response.status, error, readRetryAfter(response));
+    }
     throw new ApiError(response.status, {
       code: 'SERVER_ERROR',
       message: 'Something went wrong. Please try again.',

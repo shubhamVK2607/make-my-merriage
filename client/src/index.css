@@ -26,6 +26,10 @@
   --color-teal-soft: #bfe3de;
   --color-silver: #d6d1cc;
 
+  /* Error banner (Stitch Log in frames, docs/decisions.md): pale red background and dark red text. */
+  --color-error-soft: #fdecea;
+  --color-error-dark: #b42318;
+
   /* Fonts: Inter for text, Fraunces for headings (font-sans and font-display). */
   --font-sans: 'Inter Variable', system-ui, sans-serif;
   --font-display: 'Fraunces Variable', Georgia, serif;

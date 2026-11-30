@@ -101,3 +101,27 @@ Plan: `docs/plans/auth.md`. The screen decisions are added with stage B (the cli
 | 10 | The content security policy allows only `'self'` (and `data:` images). `upgrade-insecure-requests` is sent only when `BASE_URL` is HTTPS, and HSTS only in production | A local production test on `http://localhost:3000` must keep working |
 | 11 | `runValidators` is switched on once for every model in `server/src/config/db.ts` | Database document 9 asks for it on every model |
 | 12 | When a session's user is deleted or their `sessionVersion` changed, `requireAuth` deletes that session record and clears the cookie | Ready for "log out of all devices" later |
+
+## 2026-11-30 · Authentication, stage B part 1 (client foundation and Log in)
+
+Plan: `docs/plans/auth.md`, steps 17 to 23 for Log in. Sign up, the guards and Log out come next.
+
+| # | Decision | Reason |
+| --- | --- | --- |
+| 1 | New client packages: `react-hook-form`, `@hookform/resolvers`, and for tests `vitest`, `jsdom`, `@testing-library/react`, `@testing-library/user-event` and `@testing-library/dom` | Agreed in answers 3 and 4. `@testing-library/dom` is not in the plan, but `@testing-library/react` needs it. Approved by the owner on 30 November 2026 |
+| 2 | Both Log in and Sign up use the Log in frame: dark panel 45%, white panel 55%, full-width switch, 48 px inputs | Owner's answer 15. The page does not jump when the switch is pressed |
+| 3 | Design colours mapped to tokens: gradient middle `#291624` → `hero-mid`, `#BFE3DE` → `teal-soft`, `#D92D20` → `error`, `#F7F5F2` → `stone`, `#F1ECE6` → `stone-frame`, `#ECE8E3` → `stone-muted`, `#D6D1CC` → `silver`, greys `#717684` and `#888E9E` → `ink-secondary` (full strength for text such as the legal links and "2 hours ago", so it is readable: about 6:1 instead of the frame's 3.3:1; 70% only for input placeholders), `#9DA3B4` on the dark panel → white at 60%, button hover `#581829` → `burgundy-dark`. Two new tokens: `error-soft` (`#FDECEA`) and `error-dark` (`#B42318`) | Only tokens are used (as on the landing page). The banner colours had no close token |
+| 4 | A wrong login puts a red border on both fields, not only on Password as in the frame | Owner's answer 16. The server never says which part was wrong |
+| 5 | While sending, the fields are read-only with the grey look, not `disabled` | A disabled field's value is dropped by the form library. It looks the same as the frame |
+| 6 | The "Too many attempts" banner stays until the countdown ends; other banners go away when a field is edited | The button is still disabled, so the reason should stay on screen |
+| 7 | The wait comes from the `Retry-After` header (read in `apiFetch`); if it is missing, the login window from `RATE_LIMITS` is used. The banner rounds the wait up to whole minutes | Plan 2.1 |
+| 8 | The left heading scales from 40 px to 56 px between 1024 px and 1280 px wide | At 56 px, "Every ceremony." does not fit the 45% panel on a 1024 px screen |
+| 9 | Inputs use 16 px text on phones and 14 px from 600 px | PRD section 4: iPhones zoom in on smaller text |
+| 10 | Until the Sign up form is built, `/app/signup` shows the shared frame with the Sign up heading and a "coming in the next step" note | Owner's request for this step. The switch already works both ways and keeps the email |
+| 11 | "Forgot password?" opens a small "Coming soon" note under the password field | Plan 1: forgot password waits for the email feature |
+| 12 | "Privacy policy" and "Terms" link to `#` for now | Those pages do not exist yet (same as landing footer decision 7) |
+| 13 | After log in the user goes to `next` (if safe) or `/app`. Until the guards are built, `/app` shows its placeholder instead of moving on to `/app/setup` | The guards are the next step |
+| 14 | The Log in screen reads its router state (typed email, "session ended") once, then clears it from the browser history | Router state survives a reload and the Back button, so plan 2.3's "a reload drops the note" would not be true otherwise |
+| 15 | The grey "session ended" banner and the "Coming soon" note sit inside `role="status"` areas that are always on the page; the session-ended text is filled in 100 ms after the page appears | Screen readers only read a status area whose text changes after it exists |
+| 16 | After an error from the server, if keyboard focus was lost (the clicked Log in button was disabled while sending), focus moves to the Email field | Keyboard users keep their place in the form |
+| 17 | Inputs use `outline-hidden` instead of `outline-none` on focus, and a red field gets a 2 px focus ring instead of 1 px | Focus stays visible in Windows high-contrast mode and on red fields |
