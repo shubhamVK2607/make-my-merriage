@@ -3,6 +3,9 @@
 import mongoose from 'mongoose';
 import { env } from './env.js';
 
+// Every model checks its rules on updates too, not only on creates (database document 9).
+mongoose.set('runValidators', true);
+
 export async function connectDb(uri: string = env.MONGODB_URI): Promise<void> {
   await mongoose.connect(uri, {
     maxPoolSize: 10,

@@ -11,7 +11,7 @@ const optionalUrl = z.preprocess(blankToUndefined, z.url().optional());
 const wholeNumber = (fallback: number) =>
   z.preprocess(blankToUndefined, z.coerce.number().int().positive().default(fallback));
 
-const envSchema = z.object({
+export const envSchema = z.object({
   // Required now
   NODE_ENV: z.preprocess(
     blankToUndefined,
@@ -22,10 +22,18 @@ const envSchema = z.object({
     blankToUndefined,
     z.string({ error: 'is required' }).trim().min(1, 'is required'),
   ),
+  // Signs the session cookie (architecture document 7.1).
+  SESSION_SECRET: z.preprocess(
+    blankToUndefined,
+    z.string({ error: 'is required' }).trim().min(32, 'must be at least 32 characters long'),
+  ),
+  // The site address. Changing requests are allowed only from this origin (API document 2.2).
+  BASE_URL: z.preprocess(
+    blankToUndefined,
+    z.url({ error: 'must be a full address, for example http://localhost:5173' }),
+  ),
 
   // Optional until their feature is built (then made required). See docs/decisions.md.
-  SESSION_SECRET: optionalText,
-  BASE_URL: optionalUrl,
   BASE_DOMAIN: optionalText,
   JOB_SECRET: optionalText,
   RESEND_API_KEY: optionalText,

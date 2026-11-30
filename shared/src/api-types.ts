@@ -2,6 +2,8 @@
 // Types for each module (Wedding, Event, GuestFamily...) are added here when the module is built.
 import type { ROLES, RSVP_STATUSES, SIDES, THEMES } from './constants.js';
 import type { ErrorCode } from './errors.js';
+import type { z } from 'zod';
+import type { loginSchema, signupSchema } from './schemas/auth.js';
 
 /** MongoDB ObjectId as 24-character hex text. */
 export type Id = string;
@@ -47,6 +49,17 @@ export interface ApiErrorBody {
     requestId?: string;
   };
 }
+
+// ---------- Account and login (API document sections 4 and 5) ----------
+
+/** Who is logged in. `wedding` is missing until the user has a wedding. */
+export interface Me {
+  user: { id: Id; name: string; email: string; emailVerified: boolean };
+  wedding?: { id: Id; slug: string; role: Role; brideName: string; groomName: string };
+}
+
+export type SignupInput = z.input<typeof signupSchema>;
+export type LoginInput = z.input<typeof loginSchema>;
 
 /** GET /health (API document section 14). Not in the standard error shape. */
 export type HealthResponse =

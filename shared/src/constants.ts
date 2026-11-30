@@ -180,6 +180,29 @@ export const MONEY = {
   decimals: 2,
 } as const;
 
+// ---------- Accounts and sessions (PRD 7.1, architecture document 7.1 and 14.1) ----------
+
+export const AUTH = {
+  /** The session lasts this long from login. It does not grow with each visit. */
+  sessionDays: 30,
+  sessionCookieName: 'mmm.sid',
+  bcryptCost: 12,
+  passwordMinLength: 8,
+  /** bcrypt ignores everything after 72 bytes, so longer passwords are refused. */
+  passwordMaxBytes: 72,
+  nameMaxLength: 80,
+  emailMaxLength: 254,
+} as const;
+
+// ---------- Rate limits (API document 2.7 and 15) ----------
+
+export const RATE_LIMITS = {
+  /** Failed logins only, for one IP and email together. */
+  login: { max: 5, windowMinutes: 15 },
+  /** Every sign up, for one IP. */
+  signup: { max: 10, windowMinutes: 60 },
+} as const;
+
 // ---------- Lists (API document 2.5) ----------
 
 export const PAGING = {

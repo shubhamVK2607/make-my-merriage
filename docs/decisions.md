@@ -82,3 +82,22 @@ Every deviation from, or addition to, the four documents is recorded here with t
 | 5 | The open FAQ item's 3 px burgundy bar is drawn on top of the card instead of as a thicker left border | The question text does not move when an item opens or closes |
 | 6 | The FAQ helper text "Click to expand. Only one question opens at a time." is not shown | Product owner's request |
 | 7 | "Privacy" and "Terms" in the footer link to `#` for now (TODO in `footerLinks.ts`) | Those pages do not exist yet |
+
+## 2026-11-30 · Authentication, stage A (server)
+
+Plan: `docs/plans/auth.md`. The screen decisions are added with stage B (the client).
+
+| # | Decision | Reason |
+| --- | --- | --- |
+| 1 | New server packages: `express-session`, `connect-mongo` 6, `bcrypt` 6, `helmet`, `express-rate-limit`, and the dev types `@types/express-session` and `@types/bcrypt`. `bcrypt` installed and runs on Windows, so `bcryptjs` was not needed | Named in architecture 7.1 and 14.1. `bcrypt` 6 has no types of its own |
+| 2 | `SESSION_SECRET` (at least 32 characters) and `BASE_URL` are now required at startup (changes scaffold decision 3) | Sessions and the origin check need them |
+| 3 | Sign up does not queue the verification email (API 5 says it does) | Email verification waits for the email feature (owner's answer 11) |
+| 4 | Passwords are refused above 72 bytes, at sign up and at log in. Log in only checks that a password was typed, not its strength | bcrypt ignores everything after 72 bytes. A weak or wrong password at log in always gives the same `INVALID_CREDENTIALS` |
+| 5 | Zod messages in `shared/src/schemas` are translation keys (`validation.*`), and `VALIDATION_ERROR` details carry those keys | All visible text stays in `translation.json` (owner's answer 5) |
+| 6 | The login limit counts failed logins only (PRD AUTH-6), not every attempt (architecture 14.2). It is keyed by IP and the cleaned lowercase email, so it runs after validation. The sign up limit runs before validation and counts every request | A person who logs in and out is never blocked (owner's answer 12) |
+| 7 | Sessions are not refreshed on each visit ("touch" is switched off), instead of `touchAfter: 24h` from the plan | express-session moves the record's end date forward on every visit, so the record would outlive the cookie. Switching it off keeps both at exactly 30 days from login (owner's answer 10) and saves a database write per request |
+| 8 | A changing request with no `Origin` header is refused with `ORIGIN_NOT_ALLOWED`. In development `BASE_URL` is `http://localhost:5173` | Browsers always send it (owner's answers 6 and 7) |
+| 9 | `trust proxy` is set to 1 in production only | Render puts one proxy in front of the server. Check the logged IP after the first deploy |
+| 10 | The content security policy allows only `'self'` (and `data:` images). `upgrade-insecure-requests` is sent only when `BASE_URL` is HTTPS, and HSTS only in production | A local production test on `http://localhost:3000` must keep working |
+| 11 | `runValidators` is switched on once for every model in `server/src/config/db.ts` | Database document 9 asks for it on every model |
+| 12 | When a session's user is deleted or their `sessionVersion` changed, `requireAuth` deletes that session record and clears the cookie | Ready for "log out of all devices" later |
