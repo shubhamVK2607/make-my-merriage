@@ -1,13 +1,13 @@
 // The Sign up form and all its states from the Stitch frames: field errors, weak password, email
 // already used, too many attempts, sending and server error (plan auth.md 2.1).
-// Typed values are never cleared by an error. After sign up the user goes to /app/setup.
+// Typed values are never cleared by an error. After sign up RedirectIfLoggedIn sends the user to /app/setup.
 import { useCallback, useEffect, useState, type ChangeEvent } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { RATE_LIMITS, signupSchema } from '@mmm/shared';
 import { ArrowRight, Mail, User } from 'lucide-react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import { Alert } from '@/components/Alert';
 import { PasswordField } from '@/components/PasswordField';
 import { Spinner } from '@/components/Spinner';
@@ -16,7 +16,6 @@ import { LOGIN_PATH } from '@/features/landing/links';
 import { ApiError } from '@/lib/apiFetch';
 import { useSignup } from '../hooks/useSignup';
 import { retryWindow, type RetryWindow } from '../retryWindow';
-import { SETUP_PATH } from '../safeNext';
 import { PasswordStrength } from './PasswordStrength';
 
 type Banner = 'rateLimited' | 'serverError';
@@ -32,27 +31,39 @@ interface SignupFormProps {
 
 export function SignupForm({ email, onEmailChange }: SignupFormProps) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const signup = useSignup();
   const [banner, setBanner] = useState<Banner | null>(null);
   const [retry, setRetry] = useState<RetryWindow | null>(null);
   const [emailTaken, setEmailTaken] = useState(false);
+  // True only when the last send was refused because of the password (not for another reason), so
+  // the checklist turns red for that alone.
+  const [passwordRefused, setPasswordRefused] = useState(false);
 
   const {
     register,
     control,
     handleSubmit,
     setError,
+    clearErrors,
     setFocus,
-    formState: { errors, isSubmitting, isSubmitted },
+    formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(signupSchema),
     defaultValues: { name: '', email, password: '' },
+    // Check the fields only when the form is sent, never while typing. Editing a field hides its
+    // message (below); the next send checks it again.
+    reValidateMode: 'onSubmit',
   });
   const password = useWatch({ control, name: 'password' });
 
   // Editing a field hides the banner. "Too many attempts" stays until the wait is over.
   const hideBanner = () => setBanner((b) => (b === 'rateLimited' ? b : null));
+
+  // Editing a field hides its message and the banner.
+  const onEdit = (field: Field) => () => {
+    clearErrors(field);
+    hideBanner();
+  };
 
   const endRetry = useCallback(() => {
     setRetry(null);
@@ -82,28 +93,34 @@ export function SignupForm({ email, onEmailChange }: SignupFormProps) {
       for (const issue of fieldIssues) {
         setError(issue.field as Field, { message: issue.message });
       }
+      if (fieldIssues.some((i) => i.field === 'password')) setPasswordRefused(true);
       if (fieldIssues.length > 0) return;
     }
 
     setBanner('serverError');
   }
 
-  const onSubmit = handleSubmit(async (values) => {
-    hideBanner();
-    setEmailTaken(false);
-    try {
-      await signup.mutateAsync(values);
-      await navigate(SETUP_PATH, { replace: true });
-    } catch (err) {
-      showError(err);
-      // The button was disabled while sending, so a keyboard user who pressed it has lost their
-      // place. Put them back in the form (only when focus was lost).
-      const active = document.activeElement;
-      if (!active || active === document.body || (active as HTMLButtonElement).disabled) {
-        setFocus(err instanceof ApiError && err.code === 'EMAIL_EXISTS' ? 'email' : 'name');
+  const onSubmit = handleSubmit(
+    async (values) => {
+      hideBanner();
+      setEmailTaken(false);
+      setPasswordRefused(false);
+      try {
+        // Success puts the user into the cached `Me`, and RedirectIfLoggedIn moves them to /app/setup.
+        await signup.mutateAsync(values);
+      } catch (err) {
+        showError(err);
+        // The button was disabled while sending, so a keyboard user who pressed it has lost their
+        // place. Put them back in the form (only when focus was lost).
+        const active = document.activeElement;
+        if (!active || active === document.body || (active as HTMLButtonElement).disabled) {
+          setFocus(err instanceof ApiError && err.code === 'EMAIL_EXISTS' ? 'email' : 'name');
+        }
       }
-    }
-  });
+    },
+    // The browser check failed: the checklist turns red only if the password was one of the reasons.
+    (fieldErrors) => setPasswordRefused(Boolean(fieldErrors.password)),
+  );
 
   const busy = isSubmitting;
   const locked = retry !== null;
@@ -148,7 +165,7 @@ export function SignupForm({ email, onEmailChange }: SignupFormProps) {
         placeholder={t('auth.fields.namePlaceholder')}
         readOnly={busy}
         error={errors.name?.message && t(errors.name.message)}
-        {...register('name', { onChange: hideBanner })}
+        {...register('name', { onChange: onEdit('name') })}
       />
 
       <TextField
@@ -165,7 +182,7 @@ export function SignupForm({ email, onEmailChange }: SignupFormProps) {
           onChange: (e: ChangeEvent<HTMLInputElement>) => {
             onEmailChange(e.target.value);
             setEmailTaken(false);
-            hideBanner();
+            onEdit('email')();
           },
         })}
       />
@@ -177,8 +194,8 @@ export function SignupForm({ email, onEmailChange }: SignupFormProps) {
         placeholder={t('auth.fields.passwordPlaceholder')}
         readOnly={busy}
         error={errors.password?.message && t(errors.password.message)}
-        below={<PasswordStrength password={password} refused={isSubmitted} />}
-        {...register('password', { onChange: hideBanner })}
+        below={<PasswordStrength password={password} refused={passwordRefused} />}
+        {...register('password', { onChange: onEdit('password') })}
       />
 
       <button

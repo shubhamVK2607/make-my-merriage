@@ -227,6 +227,30 @@ describe('AuthPage, Sign up', () => {
     expect(emailInput().value).toBe('riya@example.com');
   });
 
+  it('a send refused for another reason: typing a weak password shows no red until the next send', async () => {
+    signupMock.mockRejectedValue(new ApiError(409, { code: 'EMAIL_EXISTS', message: 'x' }));
+    const user = userEvent.setup();
+    renderAuth(undefined, '/app/signup');
+
+    await fillSignup(user);
+    await screen.findByRole('link', { name: 'Log in instead' });
+
+    await user.clear(passwordInput());
+    await user.type(passwordInput(), 'abc');
+
+    const lengthRule = screen.getByText('8 or more characters').closest('li');
+    expect(lengthRule?.getAttribute('data-state')).toBe('open');
+    expect(screen.queryByText('Use at least 8 characters, with a letter and a number.')).toBeNull();
+    expect(passwordInput().getAttribute('aria-invalid')).not.toBe('true');
+
+    // Sending it now refuses the password, so the red shows.
+    await user.click(createButton());
+    expect(
+      await screen.findByText('Use at least 8 characters, with a letter and a number.'),
+    ).toBeTruthy();
+    expect(lengthRule?.getAttribute('data-state')).toBe('failed');
+  });
+
   it('too many attempts: the banner and a disabled button', async () => {
     signupMock.mockRejectedValue(new ApiError(429, { code: 'RATE_LIMITED', message: 'x' }, 3600));
     const user = userEvent.setup();

@@ -2,7 +2,7 @@
 // Both modes share one frame, so the page does not jump when the switch is pressed.
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation, useNavigate, useSearchParams } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { readAuthState, type AuthMode } from './authState';
 import { AuthLayout } from './components/AuthLayout';
 import { AuthSwitch } from './components/AuthSwitch';
@@ -15,7 +15,6 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
   const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
   // Read the router state once. It is kept in the browser history, so it is cleared right after
   // (below); otherwise a reload or the Back button would show "Your session has ended" again.
   const [routerState] = useState(() => readAuthState(location.state));
@@ -49,7 +48,6 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
           email={email}
           onEmailChange={setEmail}
           sessionEnded={routerState.sessionEnded ?? false}
-          next={searchParams.get('next')}
         />
       ) : (
         <SignupForm email={email} onEmailChange={setEmail} />

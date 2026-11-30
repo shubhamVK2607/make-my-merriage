@@ -2,9 +2,10 @@
 import type { Me } from '@mmm/shared';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { getMe } from '@/features/auth/api';
+import { getMe, login, signup } from '@/features/auth/api';
 import { routes } from '../router';
 
 vi.mock('@/features/auth/api', () => ({
@@ -14,6 +15,8 @@ vi.mock('@/features/auth/api', () => ({
   logout: vi.fn(),
 }));
 const getMeMock = vi.mocked(getMe);
+const loginMock = vi.mocked(login);
+const signupMock = vi.mocked(signup);
 
 const riya: Me = {
   user: { id: 'u1', name: 'Riya Sharma', email: 'riya@example.com', emailVerified: false },
@@ -32,6 +35,8 @@ function renderAt(path: string) {
 
 beforeEach(() => {
   getMeMock.mockReset();
+  loginMock.mockReset();
+  signupMock.mockReset();
 });
 
 describe('login guards', () => {
@@ -57,6 +62,58 @@ describe('login guards', () => {
   it('logged in on /app/login goes to /app/setup', async () => {
     getMeMock.mockResolvedValue(riya);
     const router = renderAt('/app/login');
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/app/setup'));
+  });
+});
+
+// After log in or sign up, only the guard moves the user, so there is one move to the right page.
+describe('after log in or sign up', () => {
+  const withWedding: Me = {
+    ...riya,
+    wedding: { id: 'w1', slug: 'riya-aman', role: 'owner', brideName: 'Riya', groomName: 'Aman' },
+  };
+
+  async function logIn() {
+    const user = userEvent.setup();
+    await user.type(await screen.findByLabelText('Email'), 'riya@example.com');
+    await user.type(screen.getByLabelText('Password'), 'password1234');
+    await user.click(screen.getByRole('button', { name: /^Log/ }));
+  }
+
+  it('log in without a wedding goes to /app/setup, even with next', async () => {
+    getMeMock.mockResolvedValue(null);
+    loginMock.mockResolvedValue(riya);
+    const router = renderAt('/app/login?next=/app/events');
+    const seen: string[] = [];
+    router.subscribe((state) => seen.push(state.location.pathname));
+
+    await logIn();
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/app/setup'));
+    expect(seen).not.toContain('/app/events');
+  });
+
+  it('log in with a wedding goes to next', async () => {
+    getMeMock.mockResolvedValue(null);
+    loginMock.mockResolvedValue(withWedding);
+    const router = renderAt('/app/login?next=/app/events');
+
+    await logIn();
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/app/events'));
+  });
+
+  it('sign up goes to /app/setup', async () => {
+    getMeMock.mockResolvedValue(null);
+    signupMock.mockResolvedValue(riya);
+    const router = renderAt('/app/signup');
+    const user = userEvent.setup();
+
+    await user.type(await screen.findByLabelText('Your name'), 'Riya Sharma');
+    await user.type(screen.getByLabelText('Email'), 'riya@example.com');
+    await user.type(screen.getByLabelText('Password'), 'secret123x');
+    await user.click(screen.getByRole('button', { name: /^Creat/ }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/app/setup'));
   });

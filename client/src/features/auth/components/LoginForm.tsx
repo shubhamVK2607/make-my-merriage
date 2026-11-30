@@ -7,7 +7,7 @@ import { loginSchema, RATE_LIMITS } from '@mmm/shared';
 import { Clock, Mail } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import { Alert } from '@/components/Alert';
 import { PasswordField } from '@/components/PasswordField';
 import { Spinner } from '@/components/Spinner';
@@ -16,7 +16,6 @@ import { SIGNUP_PATH } from '@/features/landing/links';
 import { ApiError } from '@/lib/apiFetch';
 import { useLogin } from '../hooks/useLogin';
 import { retryWindow, type RetryWindow } from '../retryWindow';
-import { safeNext } from '../safeNext';
 import { RetryCountdown } from './RetryCountdown';
 
 type Banner = 'sessionEnded' | 'invalidCredentials' | 'rateLimited' | 'serverError';
@@ -32,13 +31,10 @@ interface LoginFormProps {
   onEmailChange: (email: string) => void;
   /** Show the grey "Your session has ended" banner (set by the login guard). */
   sessionEnded: boolean;
-  /** Where to go after log in, from `?next=`. Checked by safeNext. */
-  next: string | null;
 }
 
-export function LoginForm({ email, onEmailChange, sessionEnded, next }: LoginFormProps) {
+export function LoginForm({ email, onEmailChange, sessionEnded }: LoginFormProps) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const login = useLogin();
   const [banner, setBanner] = useState<Banner | null>(null);
   const [retry, setRetry] = useState<RetryWindow | null>(null);
@@ -96,8 +92,9 @@ export function LoginForm({ email, onEmailChange, sessionEnded, next }: LoginFor
   const onSubmit = handleSubmit(async (values) => {
     hideBanner();
     try {
+      // Success puts the user into the cached `Me`. RedirectIfLoggedIn then moves them (to `next`, or
+      // to /app/setup without a wedding). The form does not move them itself, so the two cannot fight.
       await login.mutateAsync(values);
-      await navigate(safeNext(next), { replace: true });
     } catch (err) {
       showError(err);
       // The Log in button was disabled while sending, so a keyboard user who pressed it has lost their
