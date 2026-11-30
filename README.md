@@ -2,7 +2,7 @@
 
 A web app for planning an Indian wedding: events, guest families, invitations, RSVPs, tasks, expenses, vendors, photos and a private themed page for every guest family.
 
-Status: **scaffold only**. No features are built yet. Read [docs/README.md](docs/README.md) first.
+Status: **early build**. Done so far: the landing page, and sign up, log in and log out on the server (the screens for them come next). Read [docs/README.md](docs/README.md) first.
 
 ## Requirements
 
@@ -19,8 +19,27 @@ npm install
 ## Settings
 
 1. Copy `.env.example` to `.env` in the project root.
-2. Fill in `MONGODB_URI` (for example `mongodb://localhost:27017/mmm_dev`, or your Atlas address ending in `/mmm_dev`).
+2. Fill in these three settings. The server does not start without them:
+
+   | Setting          | What to put                                                                                                        |
+   | ---------------- | ------------------------------------------------------------------------------------------------------------------ |
+   | `MONGODB_URI`    | Your database address, for example `mongodb://localhost:27017/mmm_dev`, or your Atlas address ending in `/mmm_dev` |
+   | `SESSION_SECRET` | A long random text (at least 32 characters). Make one with the command below and paste it in                       |
+   | `BASE_URL`       | `http://localhost:5173` (the address you open in the browser during development)                                   |
+
+   ```bash
+   node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
+   ```
+
 3. Leave the other values empty for now. They are needed only when their features are built.
+
+Example `.env`:
+
+```
+MONGODB_URI=mongodb://localhost:27017/mmm_dev
+SESSION_SECRET=paste-the-random-text-from-the-command-here
+BASE_URL=http://localhost:5173
+```
 
 `.env` is ignored by git. Never commit it, and never paste secrets into chats.
 
