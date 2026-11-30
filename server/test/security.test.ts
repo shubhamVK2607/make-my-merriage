@@ -37,6 +37,34 @@ describe('origin check', () => {
   });
 });
 
+describe('request body', () => {
+  const login = () => request(app).post('/api/auth/login').set('Origin', ORIGIN);
+
+  it('answers 400 BAD_REQUEST when the body is not sent as JSON', async () => {
+    const res = await login()
+      .set('Content-Type', 'text/plain')
+      .send('{"email":"riya@example.com","password":"secret123"}');
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('BAD_REQUEST');
+    expect(res.body.error.details).toBeUndefined();
+  });
+
+  it('answers 400 BAD_REQUEST when the body is a list', async () => {
+    const res = await login().send([{ email: 'riya@example.com', password: 'secret123' }]);
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('BAD_REQUEST');
+  });
+
+  it('still answers VALIDATION_ERROR for a JSON object with a bad field', async () => {
+    const res = await login().send({ email: 'riya@', password: 'secret123' });
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('VALIDATION_ERROR');
+    expect(res.body.error.details).toEqual([
+      { field: 'email', message: 'validation.emailInvalid' },
+    ]);
+  });
+});
+
 describe('security headers', () => {
   it('sends helmet headers, and no-store on /api', async () => {
     const res = await request(app).get('/api/auth/me');
