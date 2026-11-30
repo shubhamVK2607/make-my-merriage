@@ -17,9 +17,61 @@
   --color-teal: #0f766e;
   --color-error: #d92d20;
 
+  /* Extra colours from the Stitch landing page design (docs/decisions.md). */
+  --color-burgundy-dark: #4a1426;
+  --color-hero-mid: #35101e;
+  --color-stone-frame: #f1ece6;
+  --color-stone-muted: #ece8e3;
+  --color-teal-light: #e6f4f2;
+  --color-teal-soft: #bfe3de;
+  --color-silver: #d6d1cc;
+
   /* Fonts: Inter for text, Fraunces for headings (font-sans and font-display). */
   --font-sans: 'Inter Variable', system-ui, sans-serif;
   --font-display: 'Fraunces Variable', Georgia, serif;
+
+  /* Small animations. Use them with motion-safe: so reduced motion turns them off. */
+  --animate-float-up: float-up 4s ease-in-out infinite;
+  --animate-float-down: float-down 4.5s ease-in-out infinite;
+  --animate-fade-in: fade-in 250ms ease-out;
+  --animate-float-slow: float-slow 7s ease-in-out infinite;
+
+  @keyframes float-slow {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-4px);
+    }
+  }
+
+  @keyframes float-up {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-6px);
+    }
+  }
+  @keyframes float-down {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(6px);
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
 }
 
 @layer base {
@@ -27,6 +79,13 @@
     background-color: var(--color-stone);
     color: var(--color-ink);
     font-family: var(--font-sans);
+  }
+
+  /* Menu links glide to their section, unless the visitor asked for less motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 
   body {

@@ -2,6 +2,557 @@
   "app": {
     "name": "Make My Marriage"
   },
+  "landing": {
+    "logoInitials": "MM",
+    "nav": {
+      "label": "Main",
+      "home": "Make My Marriage home",
+      "features": "Features",
+      "howItWorks": "How it works",
+      "privacy": "Privacy",
+      "faq": "FAQ",
+      "login": "Log in",
+      "getStarted": "Get started"
+    },
+    "hero": {
+      "chip": "Made for Indian weddings",
+      "line1": "Every ceremony. Every guest.",
+      "line2": "One place.",
+      "subtitle": "Plan every event, invite every family and collect every reply, in one calm place your whole family can use.",
+      "getStarted": "Get started",
+      "seeHow": "See how it works",
+      "note": "No app for guests. Just a link.",
+      "chipReplies": "61 of 142 replied",
+      "chipHaldi": "Haldi · 64 coming",
+      "pictureLabel": "Preview of the Make My Marriage dashboard for Riya and Arjun's wedding"
+    },
+    "dashboard": {
+      "url": "app.makemymarriage.in/riya-arjun",
+      "menu": {
+        "dashboard": "Dashboard",
+        "events": "Events",
+        "guests": "Guests",
+        "invitations": "Invitations",
+        "card": "Card",
+        "tasks": "Tasks",
+        "expenses": "Expenses",
+        "vendors": "Vendors",
+        "live": "Live stream",
+        "photos": "Photos",
+        "organizers": "Organizers"
+      },
+      "userInitials": "RS",
+      "userName": "Riya Sharma",
+      "userRole": "Owner",
+      "greeting": "Namaste, Riya",
+      "couple": "Riya & Arjun",
+      "countdown": "90 days to go",
+      "events": {
+        "tilak": {
+          "name": "Tilak",
+          "time": "10 Jan · 11:00 AM",
+          "confirmed": "42 / 45 confirmed"
+        },
+        "haldi": {
+          "name": "Haldi",
+          "time": "12 Feb · 10:00 AM",
+          "confirmed": "64 / 80 confirmed"
+        },
+        "mehndi": {
+          "name": "Mehndi",
+          "time": "12 Feb · 4:00 PM",
+          "confirmed": "78 / 90 confirmed"
+        },
+        "baraat": {
+          "name": "Baraat",
+          "time": "13 Feb · 6:00 PM",
+          "confirmed": "110 / 120 confirmed"
+        }
+      },
+      "replies": {
+        "title": "Replies",
+        "status": "Active",
+        "summary": "People confirmed 214 of 560",
+        "ringValue": "61",
+        "ringLabel": "replies",
+        "replied": "61 of 142 replied",
+        "attending": "54 families attending",
+        "declined": "7 families unable to attend",
+        "latest": "Sharma Family said Yes to Haldi · 2h ago"
+      },
+      "tasks": {
+        "title": "Tasks",
+        "summary": "18 of 24 completed",
+        "badge": "75% done",
+        "items": {
+          "caterer": {
+            "label": "Finalize Mithila caterer menu",
+            "due": "Done"
+          },
+          "pandit": {
+            "label": "Book Pandit Ji for Pheras",
+            "due": "Done"
+          },
+          "whatsapp": {
+            "label": "Send WhatsApp links to maternal side",
+            "due": "Tomorrow"
+          },
+          "mehndi": {
+            "label": "Confirm Mehndi artist timings",
+            "due": "30 Jan"
+          },
+          "qr": {
+            "label": "Share QR code with reception desk",
+            "due": "2 Feb"
+          }
+        }
+      }
+    },
+    "guestCard": {
+      "greeting": "Namaste, Sharma Family",
+      "couple": "Riya & Arjun",
+      "event": "Haldi Ceremony",
+      "time": "12 Feb · 10:00 AM",
+      "yes": "Yes",
+      "no": "No"
+    },
+    "photos": {
+      "eyebrow": "Photos",
+      "line1": "Every guest's photos,",
+      "line2": "in one place.",
+      "intro": "Haldi laughs, pheras and dance floor moments, collected from every phone.",
+      "steps": {
+        "share": {
+          "title": "Share one QR code or link",
+          "text": "On a table, in a message, anywhere."
+        },
+        "add": {
+          "title": "Guests add photos from their phone",
+          "text": "No account, no app."
+        },
+        "view": {
+          "title": "Everyone views and downloads",
+          "text": "One album for every event."
+        }
+      },
+      "albumsLabel": "Albums",
+      "albums": {
+        "haldi": {
+          "name": "Haldi",
+          "count": "48"
+        },
+        "mehndi": {
+          "name": "Mehndi",
+          "count": "36"
+        },
+        "pheras": {
+          "name": "Pheras",
+          "count": "64"
+        },
+        "guests": {
+          "name": "Guests",
+          "count": "52"
+        },
+        "reception": {
+          "name": "Reception",
+          "count": "80"
+        }
+      },
+      "pictures": {
+        "haldi": {
+          "alt": "Family putting turmeric on the bride at the Haldi",
+          "caption": "Haldi · added by Sharma Family"
+        },
+        "reception": {
+          "alt": "Guests laughing at the reception dinner",
+          "caption": "Reception · added by Mehta Family"
+        },
+        "pheras": {
+          "alt": "The couple at the Pheras",
+          "caption": "Pheras · added by Riya's cousins"
+        },
+        "mehndi": {
+          "alt": "The bride and friends showing their mehndi",
+          "caption": "Mehndi · added by Riya's friends"
+        },
+        "guests": {
+          "alt": "The bride hugging a relative",
+          "caption": "Welcome hugs · added by Jha Family"
+        }
+      },
+      "likes": "{{count}} likes",
+      "qr": {
+        "label": "Scan to share your photos",
+        "couple": "Riya & Arjun",
+        "note": "No account needed. Works on any phone.",
+        "status": "Uploads open"
+      }
+    },
+    "compare": {
+      "title": "Stop juggling chats, notebooks and spreadsheets",
+      "subtitle": "Ask any wedding question and see how long it takes to answer.",
+      "questionsLabel": "Wedding questions",
+      "questions": {
+        "haldi": "Who is invited to Haldi?",
+        "replies": "Who has not replied?",
+        "budget": "What have we spent?",
+        "tasks": "What is left to do?"
+      },
+      "before": {
+        "label": "Before",
+        "chat": {
+          "title": "Family group · 212 msgs",
+          "time": "10:42 AM",
+          "message1": "Who is coming to haldi??",
+          "message2": "Chachi said they might bring cousins too"
+        },
+        "notebook": {
+          "title": "Diary / Notes",
+          "line1": "Sharma ji ~ 4 or 5?",
+          "line2": "Call Verma uncle again",
+          "line3": "Mithila caterer deposit?"
+        },
+        "sheet": {
+          "title": "Guest list FINAL v7.xlsx",
+          "name": "Name",
+          "haldi": "Haldi?",
+          "count": "Count",
+          "row1": {
+            "name": "Sharma",
+            "haldi": "Maybe",
+            "count": "???"
+          },
+          "row2": {
+            "name": "Mehta",
+            "haldi": "--",
+            "count": "4"
+          }
+        },
+        "sticky": "Ask Mama about the guest list",
+        "footer": "Scroll, search, ask around...",
+        "pill": "Takes a while"
+      },
+      "after": {
+        "label": "With Make My Marriage",
+        "footer": "Answered in one tap",
+        "haldi": {
+          "title": "Haldi · 60 families invited",
+          "badge": "64 people coming",
+          "yes": "Yes",
+          "pending": "Pending",
+          "families": {
+            "sharma": {
+              "initials": "SF",
+              "name": "Sharma Family",
+              "people": "· 5 people"
+            },
+            "jha": {
+              "initials": "JF",
+              "name": "Jha Family",
+              "people": "· 3 people"
+            },
+            "mehta": {
+              "initials": "MF",
+              "name": "Mehta Family",
+              "people": "· 4 people"
+            },
+            "singh": {
+              "initials": "SF",
+              "name": "Singh Family",
+              "people": "· 2 people"
+            },
+            "verma": {
+              "initials": "VF",
+              "name": "Verma Family",
+              "people": "· 6 people"
+            }
+          }
+        },
+        "replies": {
+          "title": "Invitations · 142 families",
+          "badge": "81 pending",
+          "ringValue": "81",
+          "ringLabel": "waiting",
+          "readyTitle": "Follow-up list ready",
+          "readyText": "Send polite automatic reminders to maternal and paternal guest groups.",
+          "remind": "Remind 81 families",
+          "footnote": "61 families have already RSVP'd with exact headcounts."
+        },
+        "budget": {
+          "title": "Budget Overview",
+          "badge": "28% utilized",
+          "spent": "₹4,20,000",
+          "total": "of ₹15,00,000",
+          "categories": {
+            "venue": {
+              "name": "Venue & Catering",
+              "amount": "₹2,80,000"
+            },
+            "photo": {
+              "name": "Photography & Cinema",
+              "amount": "₹85,000"
+            },
+            "decor": {
+              "name": "Floral & Mandap Decor",
+              "amount": "₹55,000"
+            }
+          }
+        },
+        "tasks": {
+          "title": "Action Items",
+          "badge": "3 priority tasks",
+          "items": {
+            "pandit": {
+              "title": "Book Pandit ji for Pheras",
+              "note": "Completed today",
+              "status": "Done"
+            },
+            "decor": {
+              "title": "Confirm Haldi floral decor",
+              "note": "Overdue 2 days",
+              "status": "Urgent"
+            },
+            "bus": {
+              "title": "Send bus schedule to Sharma family",
+              "note": "Due in 4 days",
+              "status": "Pending"
+            }
+          }
+        }
+      }
+    },
+    "steps": {
+      "title": "Three steps to a calm wedding",
+      "setup": {
+        "number": "01",
+        "title": "Set up your wedding",
+        "text": "Names, date and events, starting from the ready-made Mithila template."
+      },
+      "invite": {
+        "number": "02",
+        "title": "Invite every family",
+        "text": "One personal link for each family, sent effortlessly by email or WhatsApp."
+      },
+      "watch": {
+        "number": "03",
+        "title": "Watch replies come in",
+        "text": "Live reply counts, dietary notes and automatic polite reminders."
+      },
+      "stats": {
+        "ceremonies": {
+          "value": "11",
+          "label": "ceremonies in the Mithila template"
+        },
+        "link": {
+          "value": "1",
+          "label": "personal link for every family"
+        },
+        "apps": {
+          "value": "0",
+          "label": "apps for guests to install"
+        }
+      }
+    },
+    "features": {
+      "title": "Everything the wedding needs",
+      "tabsLabel": "Features",
+      "events": {
+        "tab": "Events",
+        "title": "Every ceremony, in order.",
+        "points": {
+          "a": "Start from the Mithila template with authentic ritual timelines",
+          "b": "Add schedules, venues and map links for every function",
+          "c": "See exactly who is attending each individual ritual"
+        },
+        "preview": {
+          "title": "Ritual Schedule & RSVPs",
+          "summary": "4 of 11 ceremonies upcoming this week",
+          "badge": "11 Events",
+          "rows": {
+            "haldi": {
+              "name": "Haldi & Matkor",
+              "details": "12 Feb · 10:00 AM · Courtyard Lawn",
+              "count": "64 coming"
+            },
+            "mehndi": {
+              "name": "Mehndi & Sangeet",
+              "details": "12 Feb · 05:30 PM · Poolside Pavilion",
+              "count": "118 coming"
+            },
+            "pheras": {
+              "name": "Pheras & Sindoor Daan",
+              "details": "13 Feb · 07:00 PM · Main Mandap",
+              "count": "142 coming"
+            }
+          }
+        }
+      },
+      "guests": {
+        "tab": "Guests and RSVP",
+        "title": "Different guests for different events.",
+        "points": {
+          "a": "Group by bride or groom side and family tier",
+          "b": "Select specific ritual invitations per family",
+          "c": "Real-time headcount updates as replies land"
+        },
+        "preview": {
+          "title": "Guest Directory",
+          "badge": "61 of 142 Replied",
+          "rows": {
+            "sharma": {
+              "name": "Sharma Family (4 guests)",
+              "details": "Bride Side · Haldi, Mehndi, Pheras",
+              "status": "Confirmed"
+            },
+            "verma": {
+              "name": "Verma Family (3 guests)",
+              "details": "Groom Side · Pheras, Reception",
+              "status": "Pending"
+            }
+          }
+        }
+      },
+      "invitations": {
+        "tab": "Invitations",
+        "title": "One personal link for every family.",
+        "points": {
+          "a": "Send easily over WhatsApp or by email",
+          "b": "Polite scheduled reminders before deadlines",
+          "c": "Built-in customizable digital wedding card"
+        },
+        "preview": {
+          "title": "Family Invite Link",
+          "badge": "Ready to share",
+          "link": "makemymarriage.in/g/sharma-family",
+          "copy": "Copy link"
+        }
+      },
+      "tasks": {
+        "tab": "Tasks and budget",
+        "title": "The whole family on the same page.",
+        "points": {
+          "a": "Assign tasks to cousins, siblings and parents",
+          "b": "Set due dates and track completion cleanly",
+          "c": "Manage shared budget and vendor advances"
+        },
+        "preview": {
+          "title": "Budget Allocation",
+          "badge": "68% committed",
+          "task": "Confirm catering tasting",
+          "due": "Due 28 Jan"
+        }
+      },
+      "photos": {
+        "tab": "Photos and live",
+        "title": "Every guest's photos in one place.",
+        "points": {
+          "a": "Guests scan a table QR code to upload instantly",
+          "b": "Automatic separation into ceremony albums",
+          "c": "Embed private YouTube live streams for remote family"
+        },
+        "preview": {
+          "title": "Event Photo Albums",
+          "text": "Guests scan at the venue to upload high-res memories directly."
+        }
+      }
+    },
+    "guestDemo": {
+      "title": "Guests just open a link",
+      "subtitle": "No account. No app. Works on any phone.",
+      "points": {
+        "a": "Sees only the events they are invited to",
+        "b": "Replies in one tap",
+        "c": "Uploads photos by scanning a QR code"
+      },
+      "attending": "Attending guests",
+      "fewer": "Fewer guests",
+      "more": "More guests",
+      "saved": "Thank you, your reply is saved!",
+      "liveLabel": "Live count",
+      "liveCount": "Haldi: <b>{{count}}</b> coming"
+    },
+    "privacy": {
+      "title": "Private by design",
+      "subtitle": "Your guests and your photos stay yours.",
+      "cards": {
+        "invite": {
+          "title": "Invite-only pages",
+          "text": "Guests see only their own events and confidential itinerary."
+        },
+        "accounts": {
+          "title": "No guest accounts",
+          "text": "A personal link is the key. No passwords or app downloads."
+        },
+        "family": {
+          "title": "Your family helps",
+          "text": "Add family organizers with tailored roles while you stay in control."
+        },
+        "photos": {
+          "title": "Private photos",
+          "text": "Photos are shared only through your personal link and event QR code."
+        }
+      }
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "items": {
+        "accounts": {
+          "q": "Do my guests need an account?",
+          "a": "No. Guests never need to download an app or create an account. Each family receives one secure, private link that opens instantly on any browser."
+        },
+        "events": {
+          "q": "Can different guests be invited to different events?",
+          "a": "Yes, completely. You can assign each family or guest to specific ceremonies (e.g. Haldi, Mehndi, Sangeet, Pheras, Reception), and they will only see the events they are invited to."
+        },
+        "family": {
+          "q": "Can my family help plan?",
+          "a": "Yes. You can invite co-hosts and family organizers with specific permissions to manage tasks, review RSVPs, and coordinate vendor arrivals."
+        },
+        "photos": {
+          "q": "How do guests share photos?",
+          "a": "Each event has a dedicated QR code placed on tables or displays. Guests simply scan the code from their phone camera to upload candid photos directly to your private family album."
+        },
+        "privacy": {
+          "q": "Is my guest list private?",
+          "a": "Yes. Your guest directory and contact details are strictly confidential. Guests cannot see who else is invited or view other families' RSVPs."
+        },
+        "languages": {
+          "q": "Which languages are supported?",
+          "a": "Make My Marriage currently supports English, with Hindi and regional language support rolling out soon."
+        }
+      }
+    },
+    "finalBand": {
+      "title": "Set up your wedding in minutes.",
+      "cta": "Get started",
+      "tagline": "Every ceremony. Every guest. One place."
+    },
+    "footer": {
+      "tagline": "Every ceremony. Every guest. One place.",
+      "madeFor": "Made for Indian weddings",
+      "product": "Product",
+      "start": "Start",
+      "links": {
+        "features": "Features",
+        "howItWorks": "How it works",
+        "photos": "Photos",
+        "guestPage": "Guest page",
+        "faq": "FAQ",
+        "login": "Log in",
+        "getStarted": "Get started",
+        "privacy": "Privacy",
+        "terms": "Terms"
+      },
+      "comingSoon": {
+        "title": "Coming soon",
+        "hindi": "Hindi",
+        "templates": "More regional templates",
+        "whatsapp": "WhatsApp reminders"
+      },
+      "copyright": "© 2026 Make My Marriage",
+      "legal": "Privacy · Terms"
+    }
+  },
   "placeholder": {
     "note": "This page is a placeholder. It will be built later."
   },

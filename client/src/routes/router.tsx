@@ -1,7 +1,14 @@
 // Every page address (architecture document 13.1, plus the routes added in docs/decisions.md).
 // Each one shows a placeholder until its real screen is built.
+import type { ReactNode } from 'react';
 import { createBrowserRouter } from 'react-router';
+import { LandingPage } from '@/features/landing/LandingPage';
 import { PlaceholderPage } from './PlaceholderPage';
+
+// Pages that are already built. Every other path shows the placeholder.
+const builtPages: Record<string, ReactNode> = {
+  '/': <LandingPage />,
+};
 
 const pages: { path: string; nameKey: string }[] = [
   // Public
@@ -45,6 +52,6 @@ const pages: { path: string; nameKey: string }[] = [
 export const router = createBrowserRouter(
   pages.map(({ path, nameKey }) => ({
     path,
-    element: <PlaceholderPage nameKey={nameKey} />,
+    element: builtPages[path] ?? <PlaceholderPage nameKey={nameKey} />,
   })),
 );

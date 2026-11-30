@@ -49,3 +49,36 @@ Every deviation from, or addition to, the four documents is recorded here with t
 - PRD 5 says only owners edit the welcome message, but API 6 lets members `PATCH` it. Settle this when the wedding settings feature is built.
 - The modules `rsvp`, `guestPage`, `reminders` and `card` have no collection of their own, but each has an empty `.model.ts`. Decide where the `invitations`, `emailQueue` and `jobRuns` models live when each feature is built.
 - The git branch was renamed from `master` to `main`. It still tracks `origin/master`, which no longer exists. Set the upstream on your first push.
+
+## 2026-11-30 · Landing page
+
+| # | Decision | Reason |
+| --- | --- | --- |
+| 1 | New package `lucide-react` for icons | The Stitch design loads Google's Material Symbols font from Google's servers. Lucide icons look close, are bundled with the app, and only the icons used are shipped. Approved by the product owner |
+| 2 | Extra colour tokens in `client/src/index.css`: `burgundy-dark`, `hero-mid`, `stone-frame`, `stone-muted`, `teal-light`, `teal-soft`, `silver` | Used by the Stitch landing page design |
+| 3 | The five strip photos are copied from the Stitch design into `client/public/landing/` | The page loads no images from other websites. Approved by the product owner |
+| 4 | Two spots use a 768 px breakpoint (`min-[48rem]:`) instead of `tablet` or `desktop`: the top menu links and the sidebar in the hero picture | That is where the design shows them; at 600 px they do not fit |
+| 5 | Phones show no menu button; the section links are hidden there, as in the design | Product owner's choice |
+
+## 2026-11-30 · Landing page: Photos and "Stop juggling" sections
+
+| # | Decision | Reason |
+| --- | --- | --- |
+| 1 | The moving photo strip ("Moments") is replaced by the new "Photos" section, as in the latest Stitch design | Product owner's request. Nothing on the page scrolls by itself any more |
+| 2 | Photo captions match our five local photos. The design's "Dance floor" photo is not used | The owner asked to reuse the images in `client/public/landing` only |
+| 3 | The "Before" card's chat, notebook, sticky note and spreadsheet sit on a small grid instead of loosely on top of each other | In the design the sticky note covers the chat card's title. The owner asked that no text is covered |
+| 4 | The design's one-off warm greys and amber are mapped to existing tokens (`stone-muted`, `stone-frame`, `card-border`, `ink-secondary`, `burgundy`, `error`) | The owner asked to use only existing tokens |
+| 5 | Each budget category shows a thin bar for its share of the money spent | The owner asked for category bars; the design shows only amounts |
+| 6 | "Stop juggling" cards sit side by side from 768 px (`min-[48rem]:`) | Where the design places them (same breakpoint as landing page decision 4) |
+
+## 2026-11-30 · Landing page: FAQ, final band and footer
+
+| # | Decision | Reason |
+| --- | --- | --- |
+| 1 | The final band and the footer form one dark block; the old white footer bar is removed | Product owner's request, as in the latest Stitch design |
+| 2 | The design's grey `#9AA0AA` (footer column titles, "Coming soon" rows, copyright) is shown as white at 60% opacity | It is not one of our colour tokens; 60% white looks the same on the dark background |
+| 3 | The footer's "Guest page" link scrolls to the guest page demo section (`#guest-page`), not to Features as in the design | The page has its own guest page section |
+| 4 | The footer columns use the page's 1440 px content container, not the design's narrower 1152 px one, and split into four columns from 1024 px (`desktop`) | The owner asked for the page's container. Four columns are too narrow below 1024 px |
+| 5 | The open FAQ item's 3 px burgundy bar is drawn on top of the card instead of as a thicker left border | The question text does not move when an item opens or closes |
+| 6 | The FAQ helper text "Click to expand. Only one question opens at a time." is not shown | Product owner's request |
+| 7 | "Privacy" and "Terms" in the footer link to `#` for now (TODO in `footerLinks.ts`) | Those pages do not exist yet |
