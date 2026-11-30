@@ -27,7 +27,7 @@
       "pictureLabel": "Preview of the Make My Marriage dashboard for Riya and Arjun's wedding"
     },
     "dashboard": {
-      "url": "app.makemymarriage.in/riya-arjun",
+      "url": "makemymarriage.com/app",
       "menu": {
         "dashboard": "Dashboard",
         "events": "Events",
@@ -423,7 +423,7 @@
         "preview": {
           "title": "Family Invite Link",
           "badge": "Ready to share",
-          "link": "makemymarriage.in/g/sharma-family",
+          "link": "riya-arjun-27feb.makemymarriage.com/g/sharma-x7k2m9qa",
           "copy": "Copy link"
         }
       },
@@ -510,7 +510,7 @@
         },
         "photos": {
           "q": "How do guests share photos?",
-          "a": "Each event has a dedicated QR code placed on tables or displays. Guests simply scan the code from their phone camera to upload candid photos directly to your private family album."
+          "a": "Your wedding has one QR code and photo link. Place the code on tables or displays. Guests scan it with their phone camera, pick an album such as Haldi or Pheras, and add their photos. Only people with the code or link can see them."
         },
         "privacy": {
           "q": "Is my guest list private?",
