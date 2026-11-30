@@ -1,31 +1,31 @@
-// Every page address (architecture document 13.1, plus the routes added in docs/decisions.md).
-// Each one shows a placeholder until its real screen is built.
-import type { ReactNode } from 'react';
-import { createBrowserRouter } from 'react-router';
+// Every page address (architecture document 13.1, plus the routes added in docs/decisions.md), wrapped
+// in the login guards from plan auth.md 2.2. Pages that are not built yet show a placeholder.
+import { createBrowserRouter, type RouteObject } from 'react-router';
 import { AuthPage } from '@/features/auth/AuthPage';
 import { LandingPage } from '@/features/landing/LandingPage';
+import { RedirectIfLoggedIn } from './guards/RedirectIfLoggedIn';
+import { RequireAuth } from './guards/RequireAuth';
+import { RequireNoWedding, RequireWedding } from './guards/RequireWedding';
 import { PlaceholderPage } from './PlaceholderPage';
 
-// Pages that are already built. Every other path shows the placeholder.
-// Sign up shares the Log in screen; its form comes in the next step (it shows a note until then).
-const builtPages: Record<string, ReactNode> = {
-  '/': <LandingPage />,
-  '/app/login': <AuthPage mode="login" />,
-  '/app/signup': <AuthPage mode="signup" />,
-};
+type Page = { path: string; nameKey: string };
 
-const pages: { path: string; nameKey: string }[] = [
-  // Public
-  { path: '/', nameKey: 'pages.landing' },
-  { path: '/app/login', nameKey: 'pages.login' },
-  { path: '/app/signup', nameKey: 'pages.signup' },
+const placeholders = (pages: Page[], account = false): RouteObject[] =>
+  pages.map(({ path, nameKey }) => ({
+    path,
+    element: <PlaceholderPage nameKey={nameKey} account={account} />,
+  }));
+
+// Open to everyone, no guard.
+const publicPages: Page[] = [
   { path: '/app/forgot', nameKey: 'pages.forgot' },
   { path: '/app/reset/:token', nameKey: 'pages.reset' },
   { path: '/app/verify-email/:token', nameKey: 'pages.verifyEmail' },
   { path: '/app/invite/:token', nameKey: 'pages.acceptInvite' },
+];
 
-  // Planning app (owners and organizers)
-  { path: '/app/setup', nameKey: 'pages.setup' },
+// Planning app pages: logged in and with a wedding.
+const memberPages: Page[] = [
   { path: '/app', nameKey: 'pages.dashboard' },
   { path: '/app/events', nameKey: 'pages.events' },
   { path: '/app/events/:id', nameKey: 'pages.eventDetail' },
@@ -42,20 +42,46 @@ const pages: { path: string; nameKey: string }[] = [
   { path: '/app/organizers', nameKey: 'pages.organizers' },
   { path: '/app/settings', nameKey: 'pages.settings' },
   { path: '/app/account', nameKey: 'pages.account' },
+];
 
-  // Guests (no login). Path mode puts the wedding slug in front; subdomain mode does not.
+// Guests (no login, never ask who is logged in). Path mode puts the wedding slug in front;
+// subdomain mode does not.
+const guestPages: Page[] = [
   { path: '/g/:token', nameKey: 'pages.guestPage' },
   { path: '/:slug/g/:token', nameKey: 'pages.guestPage' },
   { path: '/p/:photoToken', nameKey: 'pages.photoPage' },
   { path: '/:slug/p/:photoToken', nameKey: 'pages.photoPage' },
   { path: '/:slug', nameKey: 'pages.invitationOnly' },
-
-  { path: '*', nameKey: 'pages.notFound' },
 ];
 
-export const router = createBrowserRouter(
-  pages.map(({ path, nameKey }) => ({
-    path,
-    element: builtPages[path] ?? <PlaceholderPage nameKey={nameKey} />,
-  })),
-);
+export const routes: RouteObject[] = [
+  { path: '/', element: <LandingPage /> },
+
+  // Logged out only.
+  {
+    element: <RedirectIfLoggedIn />,
+    children: [
+      { path: '/app/login', element: <AuthPage mode="login" /> },
+      { path: '/app/signup', element: <AuthPage mode="signup" /> },
+    ],
+  },
+
+  ...placeholders(publicPages),
+
+  // Logged in only.
+  {
+    element: <RequireAuth />,
+    children: [
+      {
+        element: <RequireNoWedding />,
+        children: placeholders([{ path: '/app/setup', nameKey: 'pages.setup' }], true),
+      },
+      { element: <RequireWedding />, children: placeholders(memberPages, true) },
+    ],
+  },
+
+  ...placeholders(guestPages),
+  { path: '*', element: <PlaceholderPage nameKey="pages.notFound" /> },
+];
+
+export const router = createBrowserRouter(routes);

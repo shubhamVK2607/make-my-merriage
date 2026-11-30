@@ -190,6 +190,8 @@ export const AUTH = {
   passwordMinLength: 8,
   /** bcrypt ignores everything after 72 bytes, so longer passwords are refused. */
   passwordMaxBytes: 72,
+  /** Only for the strength bar's 4th part (plan auth.md, answer 17). Not a rule. */
+  passwordStrongLength: 12,
   nameMaxLength: 80,
   emailMaxLength: 254,
 } as const;

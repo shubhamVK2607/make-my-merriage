@@ -1,15 +1,15 @@
 // The Log in / Sign up screen, used for /app/login and /app/signup (plan auth.md 2.1).
-// Log in is built. Sign up shows a short "coming in the next step" note until its form is built.
+// Both modes share one frame, so the page does not jump when the switch is pressed.
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
-import { Alert } from '@/components/Alert';
-import { LOGIN_PATH } from '@/features/landing/links';
+import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { readAuthState, type AuthMode } from './authState';
 import { AuthLayout } from './components/AuthLayout';
 import { AuthSwitch } from './components/AuthSwitch';
 import { LoginForm } from './components/LoginForm';
 import { RepliesCard } from './components/RepliesCard';
+import { SignupForm } from './components/SignupForm';
+import { StepsCard } from './components/StepsCard';
 
 export function AuthPage({ mode }: { mode: AuthMode }) {
   const { t } = useTranslation();
@@ -30,8 +30,13 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
     }
   }, [location, navigate]);
 
+  const isLogin = mode === 'login';
+
   return (
-    <AuthLayout card={<RepliesCard />}>
+    <AuthLayout
+      card={isLogin ? <RepliesCard /> : <StepsCard />}
+      footerNote={isLogin ? undefined : t('auth.signup.privateNote')}
+    >
       <AuthSwitch mode={mode} email={email} />
 
       <h1 className="mb-2 text-2xl leading-tight font-semibold tracking-tight text-ink tablet:text-[32px]">
@@ -39,7 +44,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
       </h1>
       <p className="mb-7 text-sm text-ink-secondary">{t(`auth.${mode}.subtitle`)}</p>
 
-      {mode === 'login' ? (
+      {isLogin ? (
         <LoginForm
           email={email}
           onEmailChange={setEmail}
@@ -47,19 +52,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
           next={searchParams.get('next')}
         />
       ) : (
-        <div className="flex flex-col gap-4">
-          <Alert tone="info">{t('auth.signup.comingSoon')}</Alert>
-          <p className="mt-3 text-center text-sm text-ink-secondary">
-            {t('auth.signup.haveAccount')}{' '}
-            <Link
-              to={LOGIN_PATH}
-              state={{ email }}
-              className="ml-1 font-medium text-burgundy hover:underline"
-            >
-              {t('auth.signup.logIn')}
-            </Link>
-          </p>
-        </div>
+        <SignupForm email={email} onEmailChange={setEmail} />
       )}
     </AuthLayout>
   );

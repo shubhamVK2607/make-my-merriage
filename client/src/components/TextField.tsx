@@ -7,8 +7,8 @@ export interface TextFieldProps extends Omit<ComponentPropsWithRef<'input'>, 'id
   id: string;
   label: string;
   icon: LucideIcon;
-  /** The red line under the field (already translated). It also turns the border red. */
-  error?: string;
+  /** The red line under the field (already translated; may hold a link). It also turns the border red. */
+  error?: ReactNode;
   /** A red border with no line, for example on a wrong login. */
   invalid?: boolean;
   /** Shown on the right of the label, for example "Forgot password?". */

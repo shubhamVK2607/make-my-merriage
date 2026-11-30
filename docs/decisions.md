@@ -125,3 +125,28 @@ Plan: `docs/plans/auth.md`, steps 17 to 23 for Log in. Sign up, the guards and L
 | 15 | The grey "session ended" banner and the "Coming soon" note sit inside `role="status"` areas that are always on the page; the session-ended text is filled in 100 ms after the page appears | Screen readers only read a status area whose text changes after it exists |
 | 16 | After an error from the server, if keyboard focus was lost (the clicked Log in button was disabled while sending), focus moves to the Email field | Keyboard users keep their place in the form |
 | 17 | Inputs use `outline-hidden` instead of `outline-none` on focus, and a red field gets a 2 px focus ring instead of 1 px | Focus stays visible in Windows high-contrast mode and on red fields |
+
+## 2026-11-30 · Authentication, stage B part 2 (Sign up, guards and Log out)
+
+Plan: `docs/plans/auth.md`, steps 22 to 28 for Sign up, the guards and Log out. No new packages. This replaces part 1 decisions 10
+(the "coming in the next step" note is gone) and 13 (`/app` now moves on to `/app/setup` when there is no wedding).
+
+| # | Decision | Reason |
+| --- | --- | --- |
+| 1 | The strength bar fills one part for each rule met (8 or more characters, a letter, a number). The 4th part fills only when all three are met **and** the password has 12 or more characters or a symbol. The 12 is `AUTH.passwordStrongLength` in `shared/src/constants.ts` (a hint only, not a rule). Filled parts are teal; after a refused send they are red until all three rules are met | Owner's answer 17. The 4th part without the three rules would look "strong" while the password is refused |
+| 2 | Checklist icons: a met rule always gets a teal tick. An unmet rule gets an empty circle, or a red cross after a refused send. The "Sign up - weak password" frame shows an empty circle on "A letter" for `abc`, but `abc` has a letter, so we show a tick | The checklist must tell the truth. It follows plan 2.1 ("rules that are met get a teal tick") |
+| 3 | Plan section 8 says "`abc` meets no rule". It meets one ("A letter") and fills one part, which matches the frame's one red part. The test checks the real result | A slip in the plan's test list |
+| 4 | Before anything is typed, the bar is empty and one grey hint line shows. Once something is typed, the checklist replaces the hint | "Sign up - empty" shows the hint, "Sign up - filled" the checklist |
+| 5 | Each checklist line has hidden text for screen readers, "(done)" or "(not done)". The bar is hidden from them | Icons alone carry no meaning for screen readers |
+| 6 | Sign up "too many attempts": the banner says "in an hour" when 60 minutes or more are left, otherwise "in N minutes". The banner and the disabled button stay until the wait from `Retry-After` is over (fallback: the sign up window from `RATE_LIMITS`). There is no countdown line | Plan 2.1 and risk table. The countdown is only in the Log in frames |
+| 7 | "An account with this email already exists. Log in instead" shows under Email with a red border, and goes away when Email is edited. The link opens Log in with the typed email. `TextField`'s error line can now hold a link | Plan 2.1 and the "email already used" frame |
+| 8 | Sign up's footer shows a lock and "Your guest list and photos stay private." left of the legal links (on phones, above them). Log in keeps the links centred | From the Sign up frames, inside the shared frame (answer 15) |
+| 9 | "Get started in three steps" card: styled like the Log in "Replies" card (same border, corners and shadow). Frame colours mapped to tokens: teal `#006A63` → `teal`, badge background → `stone`, upcoming step circle → `stone-muted` with a `silver` dot, done step row → `stone` | Same look in both modes; only tokens are used |
+| 10 | The guards are layout routes in `router.tsx`. `RedirectIfLoggedIn` sends a user with a wedding to a safe `next` (or `/app`) and a user without one to `/app/setup` | The Log in form and the guard then agree on where to go, so the two moves cannot fight |
+| 11 | `/app/setup` has a fourth small guard, `RequireNoWedding` (in `RequireWedding.tsx`): a user who already has a wedding goes to `/app` | Plan 2.2 asks for this, but section 2.3 lists only three wrappers |
+| 12 | "Session ended" is decided in `RequireAuth`: if it showed a user and "who is logged in" then becomes empty, the redirect to Log in carries `sessionEnded` in the router state. This covers both a `/api/auth/me` check that answers 401 and a `NOT_LOGGED_IN` from any other call. After a reload it starts empty, so no note | Plan 2.3 |
+| 13 | `next` is written with readable slashes (`/app/login?next=/app/events`); everything else in it is encoded | Matches the plan's checklist and stays safe |
+| 14 | While the app asks who is logged in, guarded pages and Log in / Sign up show a centred spinner. If that question fails (server down) with no earlier answer, app pages show the "Something went wrong" banner and a "Try again" button; Log in and Sign up still show their form | The plan only says "a spinner while loading". A page must show something when the server cannot be reached |
+| 15 | The temporary bar on placeholder `/app` pages shows "Logged in as <email>" (plan 2.3 said the name) | Owner's request for this stage |
+| 16 | Log out clears the cache and moves to `/app/login` in the same step. If the server fails (not 401), a red banner shows and the user stays logged in | If the move came first, Log in would still see the old user and send them back. A failed log out must not pretend to have worked |
+| 17 | `/app/account` is a member page, so it also needs a wedding | Plan 2.2: "every other `/app/...` member page" |

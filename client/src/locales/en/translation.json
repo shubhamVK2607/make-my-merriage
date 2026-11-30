@@ -621,7 +621,25 @@
       "activity": "Sharma Family said Yes to Haldi",
       "activityTime": "2 hours ago"
     },
+    "steps": {
+      "title": "Get started in three steps",
+      "badge": "Step 1 of 3",
+      "account": {
+        "title": "Create your account",
+        "text": "Takes under a minute"
+      },
+      "wedding": {
+        "title": "Set up your wedding",
+        "text": "Names, date and events"
+      },
+      "invite": {
+        "title": "Invite every family",
+        "text": "One personal link for every family"
+      }
+    },
     "fields": {
+      "name": "Your name",
+      "namePlaceholder": "Riya Sharma",
       "email": "Email",
       "emailPlaceholder": "you@example.com",
       "password": "Password",
@@ -645,18 +663,46 @@
     "signup": {
       "title": "Create your account",
       "subtitle": "It takes less than a minute.",
-      "comingSoon": "Sign up is coming in the next step.",
+      "submit": "Create account",
+      "submitting": "Creating your account...",
       "haveAccount": "Already have an account?",
-      "logIn": "Log in"
+      "logIn": "Log in",
+      "emailExists": "An account with this email already exists.",
+      "loginInstead": "Log in instead",
+      "rateLimitedHour": "Too many sign-up attempts. Please try again in an hour.",
+      "rateLimited_one": "Too many sign-up attempts. Please try again in {{count}} minute.",
+      "rateLimited_other": "Too many sign-up attempts. Please try again in {{count}} minutes.",
+      "privateNote": "Your guest list and photos stay private."
+    },
+    "strength": {
+      "hint": "At least 8 characters, with a letter and a number",
+      "length": "8 or more characters",
+      "letter": "A letter",
+      "number": "A number",
+      "met": "(done)",
+      "notMet": "(not done)"
+    },
+    "guard": {
+      "loading": "Loading...",
+      "retry": "Try again"
+    },
+    "account": {
+      "loggedInAs": "Logged in as {{email}}",
+      "logout": "Log out",
+      "loggingOut": "Logging out..."
     },
     "errors": {
       "server": "Something went wrong on our side. Please try again."
     }
   },
   "validation": {
+    "nameRequired": "Enter your name",
+    "nameTooLong": "This name is too long",
     "emailInvalid": "Enter a valid email address",
     "emailTooLong": "This email address is too long",
     "passwordRequired": "Enter your password",
+    "passwordCreate": "Create a password",
+    "passwordWeak": "Use at least 8 characters, with a letter and a number.",
     "passwordTooLong": "This password is too long"
   }
 }

@@ -15,6 +15,7 @@ import { TextField } from '@/components/TextField';
 import { SIGNUP_PATH } from '@/features/landing/links';
 import { ApiError } from '@/lib/apiFetch';
 import { useLogin } from '../hooks/useLogin';
+import { retryWindow, type RetryWindow } from '../retryWindow';
 import { safeNext } from '../safeNext';
 import { RetryCountdown } from './RetryCountdown';
 
@@ -24,11 +25,6 @@ const FORGOT_NOTE_ID = 'login-forgot-note';
 
 /** How long to wait before filling a status area that appeared with the page (milliseconds). */
 const STATUS_DELAY_MS = 100;
-
-/** When the wait ends, and the wait in whole minutes for the banner. */
-function retryWindow(seconds: number) {
-  return { until: Date.now() + seconds * 1000, minutes: Math.ceil(seconds / 60) };
-}
 
 interface LoginFormProps {
   /** The email typed so far (kept when switching to Sign up and back). */
@@ -45,7 +41,7 @@ export function LoginForm({ email, onEmailChange, sessionEnded, next }: LoginFor
   const navigate = useNavigate();
   const login = useLogin();
   const [banner, setBanner] = useState<Banner | null>(null);
-  const [retry, setRetry] = useState<{ until: number; minutes: number } | null>(null);
+  const [retry, setRetry] = useState<RetryWindow | null>(null);
   const [forgotOpen, setForgotOpen] = useState(false);
 
   const {

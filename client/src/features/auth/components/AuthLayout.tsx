@@ -1,8 +1,9 @@
 // The shared frame for Log in and Sign up (plan auth.md 2.1, question 15). Desktop: dark panel 45%,
 // white panel 55% with "Back to home", a 400 px column and the legal links. Below 1024 px the dark
-// panel is hidden and a small logo row sits at the top.
+// panel is hidden and a small logo row sits at the top. Sign up adds a short privacy line next to
+// the legal links.
 import type { ReactNode } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Lock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Logo } from '@/features/landing/components/Logo';
@@ -14,7 +15,15 @@ const legalLinks = [
   { href: '#', labelKey: 'auth.legal.terms' },
 ] as const;
 
-export function AuthLayout({ card, children }: { card: ReactNode; children: ReactNode }) {
+interface AuthLayoutProps {
+  /** The white card on the dark panel. */
+  card: ReactNode;
+  /** A short line left of the legal links (Sign up: "Your guest list and photos stay private."). */
+  footerNote?: string;
+  children: ReactNode;
+}
+
+export function AuthLayout({ card, footerNote, children }: AuthLayoutProps) {
   const { t } = useTranslation();
 
   return (
@@ -41,20 +50,29 @@ export function AuthLayout({ card, children }: { card: ReactNode; children: Reac
 
         <div className="mx-auto my-10 flex w-full max-w-[400px] flex-col">{children}</div>
 
-        <nav
-          aria-label={t('auth.legal.label')}
-          className="flex items-center justify-center gap-6 pb-2"
+        <footer
+          className={`flex flex-col items-center gap-3 pb-2 tablet:flex-row ${
+            footerNote ? 'tablet:justify-between' : 'justify-center'
+          }`}
         >
-          {legalLinks.map(({ href, labelKey }) => (
-            <a
-              key={labelKey}
-              href={href}
-              className="text-xs text-ink-secondary transition-colors hover:text-ink"
-            >
-              {t(labelKey)}
-            </a>
-          ))}
-        </nav>
+          {footerNote && (
+            <p className="flex items-center gap-1.5 text-xs text-ink-secondary">
+              <Lock aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.75} />
+              <span>{footerNote}</span>
+            </p>
+          )}
+          <nav aria-label={t('auth.legal.label')} className="flex items-center gap-6">
+            {legalLinks.map(({ href, labelKey }) => (
+              <a
+                key={labelKey}
+                href={href}
+                className="text-xs text-ink-secondary transition-colors hover:text-ink"
+              >
+                {t(labelKey)}
+              </a>
+            ))}
+          </nav>
+        </footer>
       </main>
     </div>
   );
