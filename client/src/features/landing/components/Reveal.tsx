@@ -2,7 +2,7 @@
 // With reduced motion on, the content is simply shown.
 import type { ReactNode } from 'react';
 import { useInView } from '../hooks/useInView';
-import { useReducedMotion } from '../hooks/useReducedMotion';
+import { useReducedMotion } from '@/lib/useReducedMotion';
 
 export function Reveal({ children, className = '' }: { children: ReactNode; className?: string }) {
   const { ref, inView } = useInView<HTMLDivElement>();

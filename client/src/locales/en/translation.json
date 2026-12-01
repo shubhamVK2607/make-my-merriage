@@ -556,6 +556,32 @@
   "placeholder": {
     "note": "This page is a placeholder. It will be built later."
   },
+  "shell": {
+    "navLabel": "Main menu",
+    "skipToContent": "Skip to content",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "logout": "Log out",
+    "devData": "Dev data",
+    "nav": {
+      "dashboard": "Dashboard",
+      "events": "Events",
+      "guests": "Guests",
+      "invitations": "Invitations",
+      "card": "Card",
+      "tasks": "Tasks",
+      "expenses": "Expenses",
+      "vendors": "Vendors",
+      "live": "Live stream",
+      "photos": "Photos",
+      "organizers": "Organizers",
+      "settings": "Settings"
+    },
+    "role": {
+      "owner": "Owner",
+      "organizer": "Organizer"
+    }
+  },
   "pages": {
     "landing": "Landing page",
     "login": "Log in",

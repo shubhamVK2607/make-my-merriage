@@ -7,13 +7,15 @@ import { RedirectIfLoggedIn } from './guards/RedirectIfLoggedIn';
 import { RequireAuth } from './guards/RequireAuth';
 import { RequireNoWedding, RequireWedding } from './guards/RequireWedding';
 import { PlaceholderPage } from './PlaceholderPage';
+import { AppShell } from './shell/AppShell';
 
 type Page = { path: string; nameKey: string };
+type PlaceholderOptions = { account?: boolean; embedded?: boolean };
 
-const placeholders = (pages: Page[], account = false): RouteObject[] =>
+const placeholders = (pages: Page[], options: PlaceholderOptions = {}): RouteObject[] =>
   pages.map(({ path, nameKey }) => ({
     path,
-    element: <PlaceholderPage nameKey={nameKey} account={account} />,
+    element: <PlaceholderPage nameKey={nameKey} {...options} />,
   }));
 
 // Open to everyone, no guard.
@@ -24,7 +26,7 @@ const publicPages: Page[] = [
   { path: '/app/invite/:token', nameKey: 'pages.acceptInvite' },
 ];
 
-// Planning app pages: logged in and with a wedding.
+// Planning app pages: logged in and with a wedding, shown inside the app shell (sidebar and page frame).
 const memberPages: Page[] = [
   { path: '/app', nameKey: 'pages.dashboard' },
   { path: '/app/events', nameKey: 'pages.events' },
@@ -74,9 +76,15 @@ export const routes: RouteObject[] = [
     children: [
       {
         element: <RequireNoWedding />,
-        children: placeholders([{ path: '/app/setup', nameKey: 'pages.setup' }], true),
+        // No shell here: a user with no wedding has no planning app yet.
+        children: placeholders([{ path: '/app/setup', nameKey: 'pages.setup' }], { account: true }),
       },
-      { element: <RequireWedding />, children: placeholders(memberPages, true) },
+      {
+        element: <RequireWedding />,
+        children: [
+          { element: <AppShell />, children: placeholders(memberPages, { embedded: true }) },
+        ],
+      },
     ],
   },
 
