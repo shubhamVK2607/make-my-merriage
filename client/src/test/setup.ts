@@ -1,6 +1,13 @@
-// Runs before each client test file: loads the English texts and clears the page after each test.
+// Runs before each client test file: loads the English texts, adds the browser features jsdom lacks,
+// and clears the page after each test.
 import { cleanup } from '@testing-library/react';
 import { afterEach } from 'vitest';
 import '@/lib/i18n';
+import { installBrowserStandIns, setReducedMotion } from './browserStandIns';
 
-afterEach(() => cleanup());
+installBrowserStandIns();
+
+afterEach(() => {
+  cleanup();
+  setReducedMotion(false);
+});

@@ -150,3 +150,45 @@ Plan: `docs/plans/auth.md`, steps 22 to 28 for Sign up, the guards and Log out. 
 | 15 | The temporary bar on placeholder `/app` pages shows "Logged in as <email>" (plan 2.3 said the name) | Owner's request for this stage |
 | 16 | Log out clears the cache and moves to `/app/login` in the same step. If the server fails (not 401), a red banner shows and the user stays logged in | If the move came first, Log in would still see the old user and send them back. A failed log out must not pretend to have worked |
 | 17 | `/app/account` is a member page, so it also needs a wedding | Plan 2.2: "every other `/app/...` member page" |
+
+## 2026-12-02 · App shell and Dashboard, part 1 (the shell)
+
+Plan: `docs/plans/dashboard.md`, steps 1 to 12. No new packages.
+
+| # | Decision | Reason |
+| --- | --- | --- |
+| 1 | A development-only switch: opening `/app?devWedding=on` keeps "on" in `sessionStorage` (this tab only), and `useWedding()` then answers with a fake wedding (Riya and Arjun, owner). `?devWedding=off` turns it off. In a production build `import.meta.env.DEV` is `false`, so the switch and the fake wedding are removed (a test checks it is ignored when `DEV` is false). A neutral grey "Dev data" badge shows at the bottom of the sidebar while it is on | Nobody has a wedding yet, so the planning app could not be opened. The badge is grey (`stone-muted`, `ink-secondary`), not amber (owner's answer) |
+| 2 | `useReducedMotion` moved from `features/landing/hooks` to `client/src/lib` | The landing page and the dashboard both use it, and one module should not import another module's files |
+| 3 | Below 1024 px the sidebar is hidden. A thin top bar with the logo and a menu button opens it as a panel over the page. Escape, the close button and the backdrop close it | Owner's answer 2 |
+| 4 | Log out is a small icon button in the user row (with a label and tooltip), and the temporary "Logged in as" bar is gone from member pages | Owner's answer 3. The design shows no Log out |
+| 5 | `AccountBar` ("Logged in as" and Log out) stays on `/app/setup` only | That page has no shell, and a user with no wedding needs a way to log out (owner's answer 5) |
+| 6 | The sidebar `<aside>` has the accessible name "Sidebar" | Review fix: two landmarks without names are hard to tell apart |
+| 7 | `Menu` also handles Home and End, closes on Tab (focus goes to the button so Tab carries on from there), and gives focus back to its button after an item is chosen | Review fix |
+
+**Known gaps for later (not fixed in part 1):**
+
+- The small-screen menu panel does not trap focus, and does not return focus to the menu button after a link is clicked.
+- The small-screen menu panel does not slide out (it moves in and out of view without a smooth slide).
+- `getDevWedding` writes to `sessionStorage` while the screen is drawing.
+- `RedirectIfLoggedIn` and `RequireNoWedding` read `me.wedding` directly, not through `useWedding()`.
+- `Logo` is imported from `features/landing` by the shell and the sidebar.
+- A route change does not move focus to the page, and does not set the page title.
+
+## 2026-12-02 · App shell and Dashboard, part 2 (the dashboard)
+
+Plan: `docs/plans/dashboard.md`, steps 13 to 25. No new packages. The data is dummy data until `GET /api/dashboard` is built.
+
+| # | Decision | Reason |
+| --- | --- | --- |
+| 1 | The `Dashboard` type has extra fields, and API document section 6 was updated to match (owner's answer 1): `wedding.city`; `events.upcoming[].replies` and `needsDetails`; `guests.bySide.*.familiesReplied`; `guests.lastReply`; `invitations.opened` and `nextReminder`; `tasks.todo` and `inProgress` (and `next` items carry `eventName`); `expenses.topCategories`; `vendors.bookedAmount`; `live.total`. The `Task` type from API 13.2 is now in `shared/src/api-types.ts` | The Stitch screen shows all of these |
+| 2 | The couple's names use our serif font Fraunces, not Newsreader. Design colours use the existing tokens, no new ones: primary to `burgundy`, secondary to `teal`, "some replied" to `teal-soft`, the "No" segment to `ink-secondary`, the light track to `stone-muted`, the stone box to `stone-frame`, red to `error` | Fraunces is our heading font. Same way as the landing page and the auth screens |
+| 3 | Buttons such as "Send to 22 families", "Remind 81 families", "Copy WhatsApp message", "Show QR code", "Add link" and "Add expense" only open their page | Owner's answer 4. The real actions come with their features |
+| 4 | Money on the dashboard is shown in full (₹4,20,000), not in the short form (₹4.2L) that PRD EXP-6 mentions | Owner's answer 6. The full amounts fit |
+| 5 | Task rows show a status circle (to do, in progress, done), not a tick box. The row opens `/app/tasks` | Owner's answer 7. There is no tasks API yet |
+| 6 | `/app?dashState=empty` (also `weddingDay`, `after`, `overBudget`, `loading`, `error`, `normal`) chooses the dummy state, in development only, kept in `sessionStorage`. `loading` never finishes and `error` always fails | Plan section 4. Removed from a production build like the dev switch (the build was searched for `devWedding` and `dashState`) |
+| 7 | `buildDummyDashboard(state, now)` takes a `Date`, not a `today` text | "2 hours ago" and the reminder time need more than the date |
+| 8 | The setup card is hidden whenever all six steps are done (so also on the wedding day when the website is published), not only after the wedding | PRD 7.4 says it is not shown when all is done. The `after` state has all six done |
+| 9 | `expenses.remaining` is 0 when the budget is overspent (money is never negative). The screen works out the overspend as spent minus total and says "₹65,000 over budget" in words and red | CLAUDE.md money rule. PRD EXP-3 |
+| 10 | The "N scheduled" count above the event row is the number of upcoming events, not `events.total` | `total` also counts events that are over |
+| 11 | The dashboard page is loaded only when `/app` is opened (React Router `lazy`) | Architecture 13.1 |
+| 12 | The client tests get stand-ins for `matchMedia` and `IntersectionObserver` (`client/src/test/browserStandIns.ts`). The dashboard tests turn "reduce motion" on so numbers show their final value, and fake only `Date` so "today" is fixed | jsdom has neither feature |

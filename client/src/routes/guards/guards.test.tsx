@@ -4,8 +4,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getMe, login, signup } from '@/features/auth/api';
+import { getDashboard } from '@/features/dashboard/api';
 import { routes } from '../router';
 
 vi.mock('@/features/auth/api', () => ({
@@ -14,6 +15,8 @@ vi.mock('@/features/auth/api', () => ({
   signup: vi.fn(),
   logout: vi.fn(),
 }));
+// The dashboard page is loaded on /app. Its data is not what these tests are about, so it never arrives.
+vi.mock('@/features/dashboard/api', () => ({ getDashboard: vi.fn() }));
 const getMeMock = vi.mocked(getMe);
 const loginMock = vi.mocked(login);
 const signupMock = vi.mocked(signup);
@@ -34,6 +37,7 @@ function renderAt(path: string) {
 }
 
 beforeEach(() => {
+  vi.mocked(getDashboard).mockImplementation(() => new Promise(() => undefined));
   getMeMock.mockReset();
   loginMock.mockReset();
   signupMock.mockReset();
@@ -64,6 +68,53 @@ describe('login guards', () => {
     const router = renderAt('/app/login');
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/app/setup'));
+  });
+});
+
+describe('app shell', () => {
+  const withWedding: Me = {
+    ...riya,
+    wedding: { id: 'w1', slug: 'riya-aman', role: 'owner', brideName: 'Riya', groomName: 'Aman' },
+  };
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    sessionStorage.clear();
+  });
+
+  it('a user with a wedding sees the shell on /app', async () => {
+    getMeMock.mockResolvedValue(withWedding);
+    const router = renderAt('/app');
+
+    expect(await screen.findByRole('navigation', { name: 'Main menu' })).toBeTruthy();
+    expect(screen.getByRole('complementary', { name: 'Sidebar' })).toBeTruthy();
+    expect(screen.getByText('Riya Sharma')).toBeTruthy();
+    expect(router.state.location.pathname).toBe('/app');
+    // No badge for a real wedding.
+    expect(screen.queryByText('Dev data')).toBeNull();
+  });
+
+  it('the development switch is ignored when DEV is false', async () => {
+    vi.stubEnv('DEV', false);
+    sessionStorage.setItem('mmm.devWedding', 'on');
+    getMeMock.mockResolvedValue(riya);
+    const router = renderAt('/app');
+
+    expect(await screen.findByText('Logged in as riya@example.com')).toBeTruthy();
+    expect(router.state.location.pathname).toBe('/app/setup');
+    expect(screen.queryByRole('navigation', { name: 'Main menu' })).toBeNull();
+  });
+
+  it('the development switch opens the shell when DEV is true', async () => {
+    vi.stubEnv('DEV', true);
+    sessionStorage.setItem('mmm.devWedding', 'on');
+    getMeMock.mockResolvedValue(riya);
+    const router = renderAt('/app');
+
+    expect(await screen.findByRole('navigation', { name: 'Main menu' })).toBeTruthy();
+    expect(router.state.location.pathname).toBe('/app');
+    expect(screen.getByText('Dev data')).toBeTruthy();
+    expect(screen.getByText('Owner')).toBeTruthy();
   });
 });
 

@@ -47,6 +47,7 @@ export function Sidebar({ open, onNavigate, onClose, closeRef }: SidebarProps) {
   return (
     <aside
       id="app-sidebar"
+      aria-label={t('shell.sidebarLabel')}
       className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col justify-between border-r border-card-border bg-white transition-transform motion-reduce:transition-none desktop:visible desktop:translate-x-0 ${
         open ? 'translate-x-0' : 'invisible -translate-x-full'
       }`}

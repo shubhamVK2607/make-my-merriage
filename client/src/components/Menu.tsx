@@ -1,6 +1,6 @@
 // A small drop-down menu of links (used by the dashboard's "+ Add" button).
-// The button has aria-expanded. Escape and a click outside close it, the arrow keys move between items,
-// and choosing an item closes it. No package needed.
+// The button has aria-expanded. Escape, Tab and a click outside close it. The arrow keys, Home and End move between
+// items. Choosing an item closes it and gives focus back to the button. No package needed.
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 
@@ -45,15 +45,27 @@ export function Menu({ trigger, items, buttonClassName }: MenuProps) {
     };
   }, [open]);
 
-  function moveFocus(event: React.KeyboardEvent<HTMLUListElement>) {
-    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+  function onListKeyDown(event: React.KeyboardEvent<HTMLUListElement>) {
+    if (event.key === 'Tab') {
+      // Close, and put focus on the button so Tab carries on from there (not from a removed item).
+      buttonRef.current?.focus();
+      setOpen(false);
+      return;
+    }
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
     const links = Array.from(
       event.currentTarget.querySelectorAll<HTMLElement>('[role="menuitem"]'),
     );
     const index = links.indexOf(document.activeElement as HTMLElement);
     const step = event.key === 'ArrowDown' ? 1 : -1;
-    links[(index + step + links.length) % links.length]?.focus();
+    const next =
+      event.key === 'Home'
+        ? 0
+        : event.key === 'End'
+          ? links.length - 1
+          : (index + step + links.length) % links.length;
+    links[next]?.focus();
   }
 
   return (
@@ -73,7 +85,7 @@ export function Menu({ trigger, items, buttonClassName }: MenuProps) {
         <ul
           id={listId}
           role="menu"
-          onKeyDown={moveFocus}
+          onKeyDown={onListKeyDown}
           className="absolute right-0 z-30 mt-2 w-48 rounded-xl border border-card-border bg-white py-1.5 shadow-lg"
         >
           {items.map((item) => (
@@ -81,7 +93,10 @@ export function Menu({ trigger, items, buttonClassName }: MenuProps) {
               <Link
                 to={item.to}
                 role="menuitem"
-                onClick={() => setOpen(false)}
+                onClick={() => {
+                  setOpen(false);
+                  buttonRef.current?.focus();
+                }}
                 className="flex items-center gap-2.5 px-3.5 py-2 text-sm font-medium text-ink transition-colors hover:bg-stone focus-visible:bg-stone focus-visible:outline-none"
               >
                 {item.icon}

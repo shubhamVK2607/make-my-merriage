@@ -77,7 +77,7 @@ export function AppShell() {
       />
 
       <main id={MAIN_CONTENT_ID} tabIndex={-1} className="outline-none desktop:pl-64">
-        <div className="mx-auto max-w-[1120px] p-5 tablet:p-8">
+        <div className="max-w-[1280px] p-5 tablet:p-8">
           <Outlet />
         </div>
       </main>

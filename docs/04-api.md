@@ -271,20 +271,28 @@ interface UpdateWeddingInput {   // every field optional
 interface SlugCheck { slug: string; available: boolean; reason?: 'taken' | 'reserved' | 'invalid'; suggestions?: string[]; }
 
 interface Dashboard {
-  wedding: { brideName: string; groomName: string; date: DateOnly; daysLeft: number; phase: 'before' | 'today' | 'after' };
+  wedding: { brideName: string; groomName: string; date: DateOnly; city: string; daysLeft: number; phase: 'before' | 'today' | 'after' };
   checklist: { eventsAdded: boolean; guestsAdded: boolean; invitationsSent: boolean;
                themePicked: boolean; websitePublished: boolean; budgetSet: boolean };
   events: { total: number; upcoming: { id: Id; name: string; date: DateOnly; startTime: TimeOnly;
-           venueName?: string; invitedFamilies: number; peopleConfirmed: number }[] };
+           venueName?: string; invitedFamilies: number; peopleConfirmed: number;
+           replies: { yes: number; no: number; pending: number };   // families, adds up to invitedFamilies
+           needsDetails: boolean }[] };                              // true when the venue is missing
   guests: { families: number; people: number; peopleConfirmed: number;
-            bySide: { bride: { families: number; people: number }; groom: { families: number; people: number } };
-            allReplied: number; someReplied: number; noReply: number; noEvents: number };
-  invitations: { sent: number; notSent: number; failed: number; noEmail: number };
-  tasks: { pending: number; overdue: number; dueThisWeek: number; next: Task[] };   // next = 5
-  expenses: { budgetTotal?: Money; spent: Money; remaining?: Money };
-  vendors: { total: number; booked: number };
+            bySide: { bride: { families: number; people: number; familiesReplied: number };
+                      groom: { families: number; people: number; familiesReplied: number } };
+            allReplied: number; someReplied: number; noReply: number; noEvents: number;
+            lastReply?: { familyName: string; eventName: string; answer: 'yes' | 'no'; at: DateTime } };
+  invitations: { sent: number; notSent: number; failed: number; noEmail: number;
+                 opened: number;                                     // families that opened their link
+                 nextReminder?: { at: DateTime; families: number } };
+  tasks: { pending: number; todo: number; inProgress: number; overdue: number; dueThisWeek: number;
+           next: (Task & { eventName?: string })[] };                // pending = todo + inProgress; next = 5
+  expenses: { budgetTotal?: Money; spent: Money; remaining?: Money;
+              topCategories: { category: ExpenseCategory; amount: Money }[] };   // up to 4, biggest first
+  vendors: { total: number; booked: number; bookedAmount: Money };
   photos: { count: number; limit: number; uploadsOpen: boolean };
-  live: { visibleStreams: number };
+  live: { visibleStreams: number; total: number };                   // total = all streams
 }
 ```
 

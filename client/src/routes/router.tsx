@@ -28,7 +28,6 @@ const publicPages: Page[] = [
 
 // Planning app pages: logged in and with a wedding, shown inside the app shell (sidebar and page frame).
 const memberPages: Page[] = [
-  { path: '/app', nameKey: 'pages.dashboard' },
   { path: '/app/events', nameKey: 'pages.events' },
   { path: '/app/events/:id', nameKey: 'pages.eventDetail' },
   { path: '/app/guests', nameKey: 'pages.guests' },
@@ -82,7 +81,20 @@ export const routes: RouteObject[] = [
       {
         element: <RequireWedding />,
         children: [
-          { element: <AppShell />, children: placeholders(memberPages, { embedded: true }) },
+          {
+            element: <AppShell />,
+            children: [
+              // The Dashboard is only loaded when opened (architecture 13.1).
+              {
+                path: '/app',
+                lazy: async () => {
+                  const { DashboardPage } = await import('@/features/dashboard/DashboardPage');
+                  return { Component: DashboardPage };
+                },
+              },
+              ...placeholders(memberPages, { embedded: true }),
+            ],
+          },
         ],
       },
     ],

@@ -580,6 +580,198 @@
     "role": {
       "owner": "Owner",
       "organizer": "Organizer"
+    },
+    "sidebarLabel": "Sidebar"
+  },
+  "dashboard": {
+    "when": {
+      "today": "today",
+      "tomorrow": "tomorrow",
+      "inDays_one": "in {{count}} day",
+      "inDays_other": "in {{count}} days"
+    },
+    "ago": {
+      "now": "just now",
+      "minute_one": "{{count}} minute ago",
+      "minute_other": "{{count}} minutes ago",
+      "hour_one": "{{count}} hour ago",
+      "hour_other": "{{count}} hours ago",
+      "day_one": "{{count}} day ago",
+      "day_other": "{{count}} days ago"
+    },
+    "state": {
+      "loading": "Loading your dashboard",
+      "error": "We couldn't load your dashboard.",
+      "retry": "Try again"
+    },
+    "header": {
+      "greeting": "Namaste, {{name}}",
+      "couple": "{{bride}} & {{groom}}",
+      "dateCity": "{{date}} · {{city}}",
+      "daysToGo_one": "day to go",
+      "daysToGo_other": "days to go",
+      "untilMain": "Until main wedding",
+      "weddingDay": "Wedding day",
+      "weddingDaySub": "Today is the day",
+      "completed": "Wedding completed",
+      "completedSub": "Congratulations",
+      "next": "Next: {{name}} {{when}}",
+      "nextToday": "Today: {{name}}"
+    },
+    "add": {
+      "button": "Add",
+      "event": "New event",
+      "family": "Family",
+      "task": "Task",
+      "expense": "Expense"
+    },
+    "setup": {
+      "titleAlmost": "Almost ready",
+      "titleStart": "Let's get set up",
+      "progress": "{{done}} of {{total}} done",
+      "sendTo_one": "Send to {{count}} family",
+      "sendTo_other": "Send to {{count}} families",
+      "doneNote": "done",
+      "items": {
+        "eventsAdded": "Add events",
+        "guestsAdded": "Add guests",
+        "invitationsSent": "Send invitations",
+        "themePicked": "Pick a theme",
+        "websitePublished": "Publish website",
+        "budgetSet": "Set budget"
+      }
+    },
+    "events": {
+      "title": "Upcoming events",
+      "scheduled": "{{count}} scheduled",
+      "viewAll": "View all events",
+      "previous": "Previous events",
+      "next": "Next events",
+      "empty": "Add your first event or use the Mithila template",
+      "emptyLink": "Add events",
+      "allDone": "All events are done",
+      "needsVenue": "Needs venue",
+      "timeWhen": "{{time}} · {{when}}",
+      "peopleComing_one": "{{count}} person coming",
+      "peopleComing_other": "{{count}} people coming",
+      "families_one": "{{count}} family",
+      "families_other": "{{count}} families",
+      "repliesSummary": "{{yes}} yes, {{no}} no, {{pending}} not replied"
+    },
+    "replies": {
+      "title": "Replies",
+      "empty": "Add families to see replies",
+      "emptyLink": "Add guests",
+      "ofTotal": "of {{total}}",
+      "legend": {
+        "allReplied": "All replied",
+        "someReplied": "Some replied",
+        "noReply": "No reply",
+        "noEvents": "Not invited to an event"
+      },
+      "peopleConfirmed": "People confirmed",
+      "peopleOf": "{{confirmed}} of {{total}}",
+      "brideSide": "Bride side",
+      "groomSide": "Groom side",
+      "sideOf": "{{replied}} of {{total}}",
+      "lastReply": "{{family}} said {{answer}} to {{event}}",
+      "answer": {
+        "yes": "Yes",
+        "no": "No"
+      },
+      "stillNeed_one": "{{count}} family still needs to reply",
+      "stillNeed_other": "{{count}} families still need to reply",
+      "remind_one": "Remind {{count}} family",
+      "remind_other": "Remind {{count}} families"
+    },
+    "tasks": {
+      "title": "Tasks",
+      "todo": "To do",
+      "inProgress": "In progress",
+      "overdue": "Overdue",
+      "status": {
+        "todo": "To do",
+        "inProgress": "In progress",
+        "done": "Done"
+      },
+      "late_one": "{{count}} day late",
+      "late_other": "{{count}} days late",
+      "viewAll": "View all tasks",
+      "empty": "No tasks yet",
+      "emptyLink": "Add a task"
+    },
+    "budget": {
+      "title": "Budget",
+      "addExpense": "Add expense",
+      "total": "Total",
+      "spent": "Spent",
+      "left": "Left",
+      "used": "{{percent}}% used",
+      "over": "{{amount}} over budget",
+      "setTotal": "Set a total budget",
+      "topCategories": "Top spending categories",
+      "viewExpenses": "View expenses",
+      "categories": {
+        "venue": "Venue",
+        "catering": "Catering",
+        "decorFlowers": "Decor and flowers",
+        "clothesJewellery": "Clothes and jewellery",
+        "photoVideo": "Photo and video",
+        "panditRituals": "Pandit and rituals",
+        "musicEntertainment": "Music and entertainment",
+        "giftsFavours": "Gifts and favours",
+        "transport": "Transport",
+        "invitationsPrinting": "Invitations and printing",
+        "makeupMehndi": "Makeup and mehndi",
+        "miscellaneous": "Miscellaneous"
+      }
+    },
+    "invitations": {
+      "title": "Invitations",
+      "empty": "Add families first",
+      "emptyLink": "Add guests",
+      "sent": "Sent",
+      "notSent": "Not sent",
+      "failed": "Failed",
+      "noEmail": "No email",
+      "opened_one": "{{count}} family has opened their link",
+      "opened_other": "{{count}} families have opened their link",
+      "openedPercent": "{{percent}}% of sent invitations opened",
+      "nextReminder_one": "Next automatic reminder: {{when}} · {{count}} family",
+      "nextReminder_other": "Next automatic reminder: {{when}} · {{count}} families",
+      "noEmailNote_one": "{{count}} family has no email",
+      "noEmailNote_other": "{{count}} families have no email",
+      "copyWhatsapp": "Copy WhatsApp message",
+      "sendTo_one": "Send to {{count}} family",
+      "sendTo_other": "Send to {{count}} families",
+      "viewHistory": "View history"
+    },
+    "vendors": {
+      "title": "Vendors",
+      "empty": "Add your first vendor",
+      "emptyLink": "Add vendors",
+      "viewAll": "View vendors",
+      "bookedOf": "{{booked}} booked of {{total}}",
+      "agreed": "{{amount}} agreed"
+    },
+    "photos": {
+      "title": "Photos",
+      "none": "No photos yet",
+      "count_one": "{{count}} photo",
+      "count_other": "{{count}} photos",
+      "uploaded": "{{done}} of {{limit}} uploaded",
+      "open": "Uploads open",
+      "paused": "Uploads paused",
+      "qr": "Show QR code"
+    },
+    "live": {
+      "title": "Live stream",
+      "notSet": "Not set up",
+      "help": "Add a link so guests who cannot come can watch.",
+      "add": "Add link",
+      "liveNow": "Live now for guests",
+      "hidden": "Set up, hidden from guests",
+      "manage": "Manage streams"
     }
   },
   "pages": {

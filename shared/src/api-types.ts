@@ -1,6 +1,13 @@
 // Basic types for API requests and answers (API document section 4).
 // Types for each module (Wedding, Event, GuestFamily...) are added here when the module is built.
-import type { ROLES, RSVP_STATUSES, SIDES, THEMES } from './constants.js';
+import type {
+  EXPENSE_CATEGORIES,
+  ROLES,
+  RSVP_STATUSES,
+  SIDES,
+  TASK_STATUSES,
+  THEMES,
+} from './constants.js';
 import type { ErrorCode } from './errors.js';
 import type { z } from 'zod';
 import type { loginSchema, signupSchema } from './schemas/auth.js';
@@ -20,6 +27,8 @@ export type Side = (typeof SIDES)[number];
 export type Theme = (typeof THEMES)[number];
 export type RsvpStatus = (typeof RSVP_STATUSES)[number];
 export type Role = (typeof ROLES)[number];
+export type TaskStatus = (typeof TASK_STATUSES)[number];
+export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number];
 
 /** Every paged list answer (API document 2.3 and 2.5). */
 export interface List<T> {
@@ -64,3 +73,115 @@ export type LoginInput = z.input<typeof loginSchema>;
 /** GET /health (API document section 14). Not in the standard error shape. */
 export type HealthResponse =
   { status: 'ok'; db: 'ok'; time: DateTime } | { status: 'degraded'; db: 'down' };
+
+// ---------- Tasks (API document 13.2) ----------
+
+export interface TaskOwner {
+  type: 'user' | 'name';
+  userId?: Id;
+  name: string;
+}
+
+export interface Task {
+  id: Id;
+  title: string;
+  description?: string;
+  owner?: TaskOwner;
+  status: TaskStatus;
+  dueDate?: DateOnly;
+  eventId?: Id;
+  overdue: boolean;
+  daysOverdue?: number;
+  completedAt?: DateTime;
+  createdBy: PersonRef;
+  createdAt: DateTime;
+  updatedAt: DateTime;
+}
+
+// ---------- Dashboard (API document section 6) ----------
+
+/** A task in the dashboard's "next" list: a `Task` plus the name of its event, for the tag on the row. */
+export type DashboardTask = Task & { eventName?: string };
+
+export interface DashboardEvent {
+  id: Id;
+  name: string;
+  date: DateOnly;
+  startTime: TimeOnly;
+  venueName?: string;
+  invitedFamilies: number;
+  peopleConfirmed: number;
+  /** Families by reply to this event. They add up to `invitedFamilies`. */
+  replies: { yes: number; no: number; pending: number };
+  /** True when the venue or other key details are missing (shows "Needs venue"). */
+  needsDetails: boolean;
+}
+
+export interface DashboardSide {
+  families: number;
+  people: number;
+  /** Families on this side that have replied to at least one event. */
+  familiesReplied: number;
+}
+
+/** GET /api/dashboard. */
+export interface Dashboard {
+  wedding: {
+    brideName: string;
+    groomName: string;
+    date: DateOnly;
+    city: string;
+    /** 0 on the wedding day, negative after it. */
+    daysLeft: number;
+    phase: 'before' | 'today' | 'after';
+  };
+  checklist: {
+    eventsAdded: boolean;
+    guestsAdded: boolean;
+    invitationsSent: boolean;
+    themePicked: boolean;
+    websitePublished: boolean;
+    budgetSet: boolean;
+  };
+  events: { total: number; upcoming: DashboardEvent[] };
+  guests: {
+    families: number;
+    people: number;
+    peopleConfirmed: number;
+    bySide: { bride: DashboardSide; groom: DashboardSide };
+    allReplied: number;
+    someReplied: number;
+    noReply: number;
+    noEvents: number;
+    lastReply?: { familyName: string; eventName: string; answer: 'yes' | 'no'; at: DateTime };
+  };
+  invitations: {
+    sent: number;
+    notSent: number;
+    failed: number;
+    noEmail: number;
+    /** Families that opened their link. */
+    opened: number;
+    nextReminder?: { at: DateTime; families: number };
+  };
+  /** `pending` is `todo` plus `inProgress`. */
+  tasks: {
+    pending: number;
+    todo: number;
+    inProgress: number;
+    overdue: number;
+    dueThisWeek: number;
+    next: DashboardTask[];
+  };
+  expenses: {
+    budgetTotal?: Money;
+    spent: Money;
+    remaining?: Money;
+    /** Up to 4, biggest first. */
+    topCategories: { category: ExpenseCategory; amount: Money }[];
+  };
+  vendors: { total: number; booked: number; bookedAmount: Money };
+  photos: { count: number; limit: number; uploadsOpen: boolean };
+  /** `total` is all streams, `visibleStreams` the ones guests can see. */
+  live: { visibleStreams: number; total: number };
+}

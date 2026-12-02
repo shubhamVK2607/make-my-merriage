@@ -6,6 +6,7 @@ import { Spinner } from '@/components/Spinner';
 import { useLogout } from '@/features/auth/hooks/useLogout';
 import { useMe } from '@/features/auth/hooks/useMe';
 import { useWedding } from '@/features/auth/hooks/useWedding';
+import { capitaliseWords } from '@/lib/format';
 
 /** First letters of the first two words of the name: "Riya Sharma" gives "RS". */
 function initialsOf(name: string): string {
@@ -24,6 +25,7 @@ export function UserRow() {
   const logout = useLogout();
 
   if (!me) return null;
+  const displayName = capitaliseWords(me.user.name.trim());
 
   return (
     <div className="border-t border-card-border pt-2">
@@ -33,10 +35,10 @@ export function UserRow() {
             aria-hidden="true"
             className="flex size-8 shrink-0 items-center justify-center rounded-full border border-card-border bg-stone-frame text-xs font-semibold text-ink"
           >
-            {initialsOf(me.user.name)}
+            {initialsOf(displayName)}
           </span>
           <span className="flex min-w-0 flex-col">
-            <span className="truncate text-[13px] font-semibold text-ink">{me.user.name}</span>
+            <span className="truncate text-[13px] font-semibold text-ink">{displayName}</span>
             {wedding && (
               <span className="text-[11px] font-medium uppercase tracking-wider text-ink-secondary">
                 {t(`shell.role.${wedding.role}`)}
