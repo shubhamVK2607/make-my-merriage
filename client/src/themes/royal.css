@@ -1,5 +1,9 @@
-/* Guest theme "royal": colours, fonts, borders and artwork as CSS variables (architecture document 13.4).
-   Empty for now. The PRD section 7.12 values are added when the guest page is built,
-   and the guest page loads only the chosen theme's file. */
+/* Guest theme "royal": colours as CSS variables (architecture document 13.4, PRD section 7.12).
+   For now only the colours, used by the small previews on the "Pick a look" setup step.
+   Fonts, borders and artwork are added when the guest page is built. */
 [data-theme='royal'] {
+  --theme-primary: #6b8f71;
+  --theme-accent: #e8b4b8;
+  --theme-background: #fbf7f0;
+  --theme-text: #2f3b33;
 }

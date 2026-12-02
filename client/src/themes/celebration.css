@@ -1,5 +1,9 @@
-/* Guest theme "celebration": colours, fonts, borders and artwork as CSS variables (architecture document 13.4).
-   Empty for now. The PRD section 7.12 values are added when the guest page is built,
-   and the guest page loads only the chosen theme's file. */
+/* Guest theme "celebration": colours as CSS variables (architecture document 13.4, PRD section 7.12).
+   For now only the colours, used by the small previews on the "Pick a look" setup step.
+   Fonts, borders and artwork are added when the guest page is built. */
 [data-theme='celebration'] {
+  --theme-primary: #e6397a;
+  --theme-accent: #ff8a3d;
+  --theme-background: #fff7f2;
+  --theme-text: #3a1f2b;
 }

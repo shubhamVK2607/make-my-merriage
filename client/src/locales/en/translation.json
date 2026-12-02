@@ -904,11 +904,6 @@
       "loading": "Loading...",
       "retry": "Try again"
     },
-    "account": {
-      "loggedInAs": "Logged in as {{email}}",
-      "logout": "Log out",
-      "loggingOut": "Logging out..."
-    },
     "errors": {
       "server": "Something went wrong on our side. Please try again."
     }
@@ -921,6 +916,115 @@
     "passwordRequired": "Enter your password",
     "passwordCreate": "Create a password",
     "passwordWeak": "Use at least 8 characters, with a letter and a number.",
-    "passwordTooLong": "This password is too long"
+    "passwordTooLong": "This password is too long",
+    "brideNameRequired": "Enter the bride's name",
+    "groomNameRequired": "Enter the groom's name",
+    "weddingNameTooLong": "Use at most {{nameMax}} characters",
+    "weddingDateRequired": "Choose the wedding date",
+    "dateInvalid": "Choose a real date",
+    "weddingDateOutOfRange": "Choose a date between the years {{firstYear}} and {{lastYear}}",
+    "cityRequired": "Enter the city",
+    "cityTooLong": "Use at most {{cityMax}} characters",
+    "themeInvalid": "Choose a look",
+    "slugInvalid": "Use {{slugMin}} to {{slugMax}} lowercase letters, numbers and hyphens. It can't start or end with a hyphen.",
+    "textInvalid": "Enter text",
+    "welcomeMessageTooLong": "Use at most {{welcomeMax}} characters",
+    "storyTooLong": "Use at most {{storyMax}} characters",
+    "taglineTooLong": "Use at most {{taglineMax}} characters"
+  },
+  "weddingSetup": {
+    "panel": {
+      "heading": "Let's set up your wedding.",
+      "subtitle": "It takes about two minutes. You can change everything later."
+    },
+    "steps": {
+      "wedding": "Your wedding",
+      "address": "Your website address",
+      "look": "Pick a look"
+    },
+    "stepOf": "Step {{step}} of {{total}}",
+    "topBar": {
+      "logout": "Log out",
+      "loggingOut": "Logging out..."
+    },
+    "glance": {
+      "title": "Your wedding at a glance",
+      "couple": "{{bride}} & {{groom}}",
+      "daysToGo_one": "{{count}} day to go",
+      "daysToGo_other": "{{count}} days to go",
+      "today": "Wedding day is today",
+      "passed": "Date has passed"
+    },
+    "actions": {
+      "continue": "Continue",
+      "back": "Back",
+      "create": "Create my wedding",
+      "creating": "Creating your wedding..."
+    },
+    "wedding": {
+      "title": "Your wedding",
+      "subtitle": "Tell us who is getting married.",
+      "bride": "Bride's name",
+      "bridePlaceholder": "Riya",
+      "groom": "Groom's name",
+      "groomPlaceholder": "Arjun",
+      "date": "Wedding date",
+      "dateHint": "The main wedding day. You can add every other ceremony later.",
+      "city": "City",
+      "cityPlaceholder": "Patna",
+      "pastDate": "This date has already passed. You can still continue."
+    },
+    "address": {
+      "title": "Your website address",
+      "subtitle": "Guests open their personal link on this address.",
+      "link": "Wedding website link",
+      "checking": "Checking if this address is free...",
+      "available": "This address is available.",
+      "taken": "This address is already taken.",
+      "suggestions": "Suggestions:",
+      "reserved": "This address can't be used. Please choose another.",
+      "failed": "We couldn't check this address.",
+      "retry": "Try again",
+      "email": "Email for guest replies",
+      "emailHint": "Guests can reply to invitation emails at this address.",
+      "familyLink": "Each family gets a personal link, like <code>{{link}}</code>"
+    },
+    "look": {
+      "title": "Pick a look",
+      "subtitle": "This is how your guests will see your wedding page. You can change it any time.",
+      "themesLabel": "Theme",
+      "themes": {
+        "celebration": {
+          "name": "Celebration",
+          "line": "Bright & playful"
+        },
+        "traditional": {
+          "name": "Traditional Indian",
+          "line": "Warm & rooted"
+        },
+        "royal": {
+          "name": "Royal Floral",
+          "line": "Soft & elegant"
+        }
+      },
+      "welcome": "Welcome message for guests",
+      "optional": "Optional",
+      "welcomePlaceholder": "e.g. We can't wait to celebrate every ceremony with you! Everything you need is right here.",
+      "counter": "{{count}} / {{max}}"
+    },
+    "done": {
+      "title": "Your wedding is ready",
+      "summary": "{{date}} · {{city}} · {{countdown}}",
+      "copy": "Copy",
+      "copied": "Copied!",
+      "copyLabel": "Copy the website address",
+      "nextLabel": "Next steps",
+      "next": {
+        "events": "Add your ceremonies",
+        "guests": "Add your guest families",
+        "invite": "Invite everyone"
+      },
+      "dashboard": "Go to your dashboard"
+    }
   }
 }

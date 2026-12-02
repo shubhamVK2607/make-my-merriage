@@ -1,9 +1,10 @@
 // A banner at the top of a form. `error` is red and read out at once (role="alert").
-// `info` is grey with a clock, for notes that are not errors. It has no role of its own: screen
-// readers only read a status area whose text changes after it exists, so to have it read out, put it
-// inside an element with role="status" that is always on the page (see LoginForm).
+// `info` is grey with a clock, for notes that are not errors. `notice` is grey with an info icon, for a
+// note that does not block (for example "This date has already passed"). Neither grey tone has a role of
+// its own: screen readers only read a status area whose text changes after it exists, so to have it read
+// out, put it inside an element with role="status" that is always on the page (see LoginForm).
 import type { ReactNode } from 'react';
-import { CircleAlert, Clock } from 'lucide-react';
+import { CircleAlert, Clock, Info } from 'lucide-react';
 
 const tones = {
   error: {
@@ -16,6 +17,12 @@ const tones = {
     role: undefined,
     box: 'border-card-border bg-stone-frame text-ink',
     Icon: Clock,
+    icon: 'text-ink-secondary',
+  },
+  notice: {
+    role: undefined,
+    box: 'border-card-border bg-stone-frame text-ink',
+    Icon: Info,
     icon: 'text-ink-secondary',
   },
 } as const;

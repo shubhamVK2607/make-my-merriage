@@ -112,3 +112,25 @@ export function capitaliseWords(text: string): string {
     (_match, space: string, letter: string) => `${space}${letter.toLocaleUpperCase()}`,
   );
 }
+
+/** First letters of the first two words of the name: "Riya Sharma" gives "RS". */
+export function initialsOf(name: string): string {
+  const letters = name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => Array.from(word)[0] ?? '');
+  return letters.join('').toLocaleUpperCase();
+}
+
+export type WeddingPhase = 'before' | 'today' | 'after';
+
+/** Days left until the wedding day (India time) and whether it is before, on or after the day. */
+export function weddingCountdown(
+  date: DateOnly,
+  now: Date = new Date(),
+): { daysLeft: number; phase: WeddingPhase } {
+  const daysLeft = daysFromToday(date, now);
+  const phase = daysLeft > 0 ? 'before' : daysLeft === 0 ? 'today' : 'after';
+  return { daysLeft, phase };
+}

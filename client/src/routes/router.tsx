@@ -3,6 +3,8 @@
 import { createBrowserRouter, type RouteObject } from 'react-router';
 import { AuthPage } from '@/features/auth/AuthPage';
 import { LandingPage } from '@/features/landing/LandingPage';
+import { SetupDonePage } from '@/features/setup/SetupDonePage';
+import { SetupPage } from '@/features/setup/SetupPage';
 import { RedirectIfLoggedIn } from './guards/RedirectIfLoggedIn';
 import { RequireAuth } from './guards/RequireAuth';
 import { RequireNoWedding, RequireWedding } from './guards/RequireWedding';
@@ -10,7 +12,7 @@ import { PlaceholderPage } from './PlaceholderPage';
 import { AppShell } from './shell/AppShell';
 
 type Page = { path: string; nameKey: string };
-type PlaceholderOptions = { account?: boolean; embedded?: boolean };
+type PlaceholderOptions = { embedded?: boolean };
 
 const placeholders = (pages: Page[], options: PlaceholderOptions = {}): RouteObject[] =>
   pages.map(({ path, nameKey }) => ({
@@ -76,8 +78,11 @@ export const routes: RouteObject[] = [
       {
         element: <RequireNoWedding />,
         // No shell here: a user with no wedding has no planning app yet.
-        children: placeholders([{ path: '/app/setup', nameKey: 'pages.setup' }], { account: true }),
+        children: [{ path: '/app/setup', element: <SetupPage /> }],
       },
+      // "Your wedding is ready", without the shell. Not behind RequireWedding: it opens the moment the
+      // wedding is created, before "who is logged in" knows about it, and checks for a wedding itself.
+      { path: '/app/setup/done', element: <SetupDonePage /> },
       {
         element: <RequireWedding />,
         children: [

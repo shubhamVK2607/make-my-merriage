@@ -1,11 +1,12 @@
 // The Dashboard with the dummy data for each state. "Today" is fixed so the dates never change.
-import type { Me } from '@mmm/shared';
+import type { Me, Wedding } from '@mmm/shared';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getMe } from '@/features/auth/api';
+import { getWedding } from '@/features/wedding/api';
 import { setReducedMotion } from '@/test/browserStandIns';
 import { getDashboard } from './api';
 import { DashboardPage } from './DashboardPage';
@@ -13,6 +14,7 @@ import { buildDummyDashboard, type FixtureState } from './dummy/dashboardFixture
 
 vi.mock('@/features/auth/api', () => ({ getMe: vi.fn() }));
 vi.mock('./api', () => ({ getDashboard: vi.fn() }));
+vi.mock('@/features/wedding/api', () => ({ getWedding: vi.fn() }));
 const getMeMock = vi.mocked(getMe);
 const getDashboardMock = vi.mocked(getDashboard);
 
@@ -208,5 +210,60 @@ describe('Dashboard', () => {
     renderDashboard();
 
     expect(await screen.findByText('₹65,000 over budget')).toBeTruthy();
+  });
+});
+
+describe('Dashboard header with a real wedding (plan setup.md 2.7)', () => {
+  const getWeddingMock = vi.mocked(getWedding);
+
+  const sita: Wedding = {
+    id: 'w1',
+    brideName: 'Sita',
+    groomName: 'Ram',
+    date: '2027-03-10',
+    city: 'Darbhanga',
+    theme: 'traditional',
+    slug: 'sita-ram-10mar',
+    websiteUrl: 'http://localhost:5173/sita-ram-10mar',
+    replyToEmail: 'riya@example.com',
+    websiteStatus: 'draft',
+    reminderSettings: { enabled: true, firstAfterDays: 3, repeatDays: 3, maxCount: 3 },
+    photos: { uploadsOpen: true, limit: 1000, count: 0 },
+    createdAt: '2026-11-20T10:00:00.000Z',
+    updatedAt: '2026-11-20T10:00:00.000Z',
+  };
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    sessionStorage.clear();
+    getWeddingMock.mockReset();
+  });
+
+  it('shows the real names, date, city and days left, even with the dev switch on', async () => {
+    vi.stubEnv('DEV', true);
+    sessionStorage.setItem('mmm.devWedding', 'on');
+    getMeMock.mockResolvedValue({
+      ...riya,
+      wedding: { id: 'w1', slug: sita.slug, role: 'owner', brideName: 'Sita', groomName: 'Ram' },
+    });
+    getWeddingMock.mockResolvedValue(sita);
+    showState('normal');
+    renderDashboard();
+
+    expect(await screen.findByRole('heading', { name: 'Sita & Ram', level: 1 })).toBeTruthy();
+    expect(screen.getByText('10 March 2027 · Darbhanga')).toBeTruthy();
+    // 29 November 2026 to 10 March 2027.
+    expect(screen.getByText('101')).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Riya & Arjun' })).toBeNull();
+  });
+
+  it('keeps the dummy header with the fake wedding, and never asks for a real one', async () => {
+    vi.stubEnv('DEV', true);
+    sessionStorage.setItem('mmm.devWedding', 'on');
+    showState('normal');
+    renderDashboard();
+
+    expect(await screen.findByRole('heading', { name: 'Riya & Arjun', level: 1 })).toBeTruthy();
+    expect(getWeddingMock).not.toHaveBeenCalled();
   });
 });

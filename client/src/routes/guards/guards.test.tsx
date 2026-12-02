@@ -17,6 +17,11 @@ vi.mock('@/features/auth/api', () => ({
 }));
 // The dashboard page is loaded on /app. Its data is not what these tests are about, so it never arrives.
 vi.mock('@/features/dashboard/api', () => ({ getDashboard: vi.fn() }));
+vi.mock('@/features/wedding/api', () => ({
+  getWedding: () => new Promise(() => undefined),
+  checkSlug: vi.fn(),
+  createWedding: vi.fn(),
+}));
 const getMeMock = vi.mocked(getMe);
 const loginMock = vi.mocked(login);
 const signupMock = vi.mocked(signup);
@@ -59,7 +64,7 @@ describe('login guards', () => {
     getMeMock.mockResolvedValue(riya);
     const router = renderAt('/app');
 
-    expect(await screen.findByText('Logged in as riya@example.com')).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Your wedding' })).toBeTruthy();
     expect(router.state.location.pathname).toBe('/app/setup');
   });
 
@@ -100,7 +105,7 @@ describe('app shell', () => {
     getMeMock.mockResolvedValue(riya);
     const router = renderAt('/app');
 
-    expect(await screen.findByText('Logged in as riya@example.com')).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Your wedding' })).toBeTruthy();
     expect(router.state.location.pathname).toBe('/app/setup');
     expect(screen.queryByRole('navigation', { name: 'Main menu' })).toBeNull();
   });

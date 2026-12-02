@@ -6,14 +6,9 @@ import type { ReactNode } from 'react';
 import { ArrowLeft, Lock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { LegalLinks } from '@/components/LegalLinks';
 import { Logo } from '@/features/landing/components/Logo';
 import { BrandPanel } from './BrandPanel';
-
-// TODO: point Privacy policy and Terms at their real pages once they exist (as in the landing footer).
-const legalLinks = [
-  { href: '#', labelKey: 'auth.legal.privacy' },
-  { href: '#', labelKey: 'auth.legal.terms' },
-] as const;
 
 interface AuthLayoutProps {
   /** The white card on the dark panel. */
@@ -61,17 +56,7 @@ export function AuthLayout({ card, footerNote, children }: AuthLayoutProps) {
               <span>{footerNote}</span>
             </p>
           )}
-          <nav aria-label={t('auth.legal.label')} className="flex items-center gap-6">
-            {legalLinks.map(({ href, labelKey }) => (
-              <a
-                key={labelKey}
-                href={href}
-                className="text-xs text-ink-secondary transition-colors hover:text-ink"
-              >
-                {t(labelKey)}
-              </a>
-            ))}
-          </nav>
+          <LegalLinks />
         </footer>
       </main>
     </div>

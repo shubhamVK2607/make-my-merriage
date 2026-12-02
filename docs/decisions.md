@@ -212,3 +212,31 @@ Plan: `docs/plans/setup.md`, steps 1 to 15. Owner's answers 1 to 10: as recommen
 | 11 | The address check echoes at most 100 characters of the value it was given | A very long value is not sent back whole |
 | 12 | `findWeddingForUser` treats a wedding with `deleteRequestedAt` as no wedding | Database 6.2: owners and organizers lose access at once |
 | 13 | Server test files each use their own in-memory database (`mmm_test_<worker>`) | The files run at the same time; one file clearing users removed another file's users mid-test |
+
+## 2026-12-03 · Wedding setup, stage B (screens)
+
+Plan: `docs/plans/setup.md`, steps 16 to 26. Owner's answers 1 to 10: as recommended. No new packages, no new settings.
+This replaces app shell part 1 decision 5 (`AccountBar` is gone; the setup page has its own top bar).
+
+| # | Decision | Reason |
+| --- | --- | --- |
+| 1 | The success screen is its own address, `/app/setup/done`, without the app shell. It is **not** behind `RequireWedding` (plan 2.1 said it would be): it checks for a wedding itself (none: back to `/app/setup`; only the development fake wedding: `/app`) | On a successful create the wedding goes into the `['wedding']` cache, the page moves to `/app/setup/done` and waits for the move to finish, and only then is the wedding put into "who is logged in". Updating "who is logged in" first would let `RequireNoWedding` jump to `/app`; moving first into a `RequireWedding` page would bounce back to setup. A test checks `/app` is never shown first (plan risk 1) |
+| 2 | Step 2's Continue is disabled until the check says "available", also while checking and when taken (answer 4) | Create rarely fails on the address |
+| 3 | The current step and every typed value live only in page memory, no `?step=` and no autosave (answer 6). A reload starts again at step 1 | Answer 6 |
+| 4 | Theme names from the PRD with the frames' short lines: Celebration "Bright & playful", Traditional Indian "Warm & rooted", Royal Floral "Soft & elegant". Traditional Indian is chosen at the start (answer 5) | Answer 5 |
+| 5 | The theme sketches use each theme's own PRD 7.12 colours (`client/src/themes/*.css`, as `--theme-*` variables). Everything around them uses only our tokens: the chosen card is white with a burgundy border, not the frame's pink tint | A preview must show the theme (PRD THEME-3). The owner asked for no pink or lavender tints in the app itself |
+| 6 | Address suggestions are the server's (`-2`, `-3`, `-4`), not the frame's `riya-arjun-2027` or `riya-and-arjun` (answer 3) | Answer 3, PRD WED-3 |
+| 7 | The address field shows the real address form from the check answer's `websiteUrl` (path form `localhost:5173/` until `BASE_DOMAIN` is set). Until the first answer arrives (at most about half a second) it shows this site's own address in path form | Answer 2. There is no other way to know the form before the first check |
+| 8 | A value that clearly cannot be an address is judged on the screen and not sent: a reserved word shows "can't be used", anything else that fails `isValidSlug` shows the "Use 3 to 40..." rule | Plan 2.4. Same rules as the server (`shared/src/slug.ts`) |
+| 9 | Date field: the browser's own date picker, which draws its own calendar icon on the right (so we add none). City has the pin on the right, as in the frames. Names have no icon | The frames put icons on the right, and a second calendar icon would sit on top of the browser's |
+| 10 | New `notice` tone on `Alert` (grey, info icon). `TextField`: the icon is optional, and new `hint` (grey line under), `prefix` and `suffix` (grey text inside the box, the box draws the border) | Plan step 19 |
+| 11 | `DarkPanel` (gradient, glows, logo) moved out of `BrandPanel` into `client/src/components`, and `LegalLinks` too (the setup screens show a dot between the two links). Log in and Sign up look exactly as before | Both screens use the same frame (plan 2.2) |
+| 12 | `initialsOf` moved to `client/src/lib/format.ts`; new `weddingCountdown(date)` there gives days left and `before` / `today` / `after` in India time | Used by the glance card, the success screen and the dashboard header |
+| 13 | `AccountBar` and the `account` option of `PlaceholderPage` are deleted, and so are the `auth.account.*` texts. The setup top bar has only the round initials and a "Log out" text button | Plan 2.1. The owner asked for no "Logged in as" |
+| 14 | Validation messages that name a limit (`Use at most {{nameMax}} characters`, the slug rule, the date years) take the numbers from `shared/src/constants.ts` when shown | Limits are never written twice |
+| 15 | Dashboard header: `useDashboard()` reads `GET /api/wedding` when "who is logged in" has a real wedding and puts the names, date, city and the days left (worked out on the client) into the dummy answer; the dashboard waits for both. With the development fake wedding nothing changes (answer 10) | Delete this merge when `GET /api/dashboard` is built |
+| 16 | Not built from the frames (invented text): "256-bit Secure Workspace", "bank-grade", "Workspace #", "Executive ...", "Curated for executive celebration planning", "Production ...", "Draft autosaves", "33% Completed", "Final setup", the "Draft" pill, "Need help?", "Logged in as" | Plan section 1 |
+| 17 | The glance card shows the address from step 2 on, once the first check answer has told us its form, struck through while it is taken | Answer 2 |
+| 18 | On "Copy", a browser that refuses the clipboard gets the address selected instead | Plan 2.6 |
+| 19 | When a step changes, keyboard focus moves to the new step's heading | Keyboard and screen reader users know where they are |
+| 20 | The setup flow test lets the address check answer through a promise the test controls instead of fake timers, to show "checking" before "available" | Same check as the plan's, without fake timers fighting React Query's own timers |

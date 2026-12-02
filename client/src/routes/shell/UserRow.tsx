@@ -6,17 +6,7 @@ import { Spinner } from '@/components/Spinner';
 import { useLogout } from '@/features/auth/hooks/useLogout';
 import { useMe } from '@/features/auth/hooks/useMe';
 import { useWedding } from '@/features/auth/hooks/useWedding';
-import { capitaliseWords } from '@/lib/format';
-
-/** First letters of the first two words of the name: "Riya Sharma" gives "RS". */
-function initialsOf(name: string): string {
-  const letters = name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((word) => Array.from(word)[0] ?? '');
-  return letters.join('').toLocaleUpperCase();
-}
+import { capitaliseWords, initialsOf } from '@/lib/format';
 
 export function UserRow() {
   const { t } = useTranslation();
