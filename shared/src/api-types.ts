@@ -7,6 +7,7 @@ import type {
   SIDES,
   TASK_STATUSES,
   THEMES,
+  WEBSITE_STATUSES,
 } from './constants.js';
 import type { ErrorCode } from './errors.js';
 import type { z } from 'zod';
@@ -69,6 +70,69 @@ export interface Me {
 
 export type SignupInput = z.input<typeof signupSchema>;
 export type LoginInput = z.input<typeof loginSchema>;
+
+// ---------- Wedding setup (API document section 6, plan setup.md section 3) ----------
+
+/** POST /api/wedding. Checked by `createWeddingSchema`. Empty text or `null` means "not set". */
+export interface CreateWeddingInput {
+  brideName: string;
+  groomName: string;
+  date: DateOnly;
+  city: string;
+  /** Default `traditional`. */
+  theme?: Theme;
+  /** Default: made from the names and the date, with `-2`, `-3` added if taken. */
+  slug?: string;
+  welcomeMessage?: string | null;
+  story?: string | null;
+  tagline?: string | null;
+  /** Default: the user's email. */
+  replyToEmail?: string;
+}
+
+export type WebsiteStatus = (typeof WEBSITE_STATUSES)[number];
+
+/** GET /api/wedding and POST /api/wedding. The photo token is never part of it. */
+export interface Wedding {
+  id: Id;
+  brideName: string;
+  groomName: string;
+  date: DateOnly;
+  city: string;
+  welcomeMessage?: string;
+  story?: string;
+  tagline?: string;
+  theme: Theme;
+  slug: string;
+  /** The wedding address: subdomain form when BASE_DOMAIN is set, otherwise path form. */
+  websiteUrl: string;
+  replyToEmail: string;
+  websiteStatus: WebsiteStatus;
+  publishedAt?: DateTime;
+  reminderSettings: {
+    enabled: boolean;
+    firstAfterDays: number;
+    repeatDays: number;
+    maxCount: number;
+  };
+  budgetTotal?: Money;
+  whatsappTemplate?: string;
+  photos: { uploadsOpen: boolean; limit: number; count: number };
+  createdAt: DateTime;
+  updatedAt: DateTime;
+}
+
+/**
+ * GET /api/wedding/slug-check. `websiteUrl` is the address this slug would have (added by plan setup.md,
+ * answer 2), so the screen shows the right form. `suggestions` only come with `taken`.
+ */
+export interface SlugCheck {
+  slug: string;
+  available: boolean;
+  reason?: 'taken' | 'reserved' | 'invalid';
+  suggestions?: string[];
+  websiteUrl: string;
+}
 
 /** GET /health (API document section 14). Not in the standard error shape. */
 export type HealthResponse =

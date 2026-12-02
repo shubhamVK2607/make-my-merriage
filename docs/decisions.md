@@ -192,3 +192,23 @@ Plan: `docs/plans/dashboard.md`, steps 13 to 25. No new packages. The data is du
 | 10 | The "N scheduled" count above the event row is the number of upcoming events, not `events.total` | `total` also counts events that are over |
 | 11 | The dashboard page is loaded only when `/app` is opened (React Router `lazy`) | Architecture 13.1 |
 | 12 | The client tests get stand-ins for `matchMedia` and `IntersectionObserver` (`client/src/test/browserStandIns.ts`). The dashboard tests turn "reduce motion" on so numbers show their final value, and fake only `Date` so "today" is fixed | jsdom has neither feature |
+
+## 2026-12-03 · Wedding setup, stage A (backend)
+
+Plan: `docs/plans/setup.md`, steps 1 to 15. Owner's answers 1 to 10: as recommended. No new packages, no new settings.
+
+| # | Decision | Reason |
+| --- | --- | --- |
+| 1 | `weddings` has every field of database 4.4 except the `card` object | The card comes with its own feature |
+| 2 | `SlugCheck` also returns `websiteUrl`, the address the slug would have (path form until `BASE_DOMAIN` is set) | Owner's answer 2: the screen shows the real address form in development |
+| 3 | Address suggestions: drop a trailing `-<number>`, try `-2` to `-20` (shortened to fit 40 characters) in one query, give the first 3 free ones. Only for `taken` | Owner's answer 3, PRD WED-3 |
+| 4 | The wedding date must be a real date in the years 2000 to 2099. A past date is still allowed | Owner's answer 8 |
+| 5 | `weddingMembers` lives in the `organizers` module, `albums` in the `photos` module. The weddings service reaches them only through their services and passes the transaction session | Owner's answer 7, architecture 5.6 |
+| 6 | The General album is stored with the name "General" (`GENERAL_ALBUM_NAME`) | Database 4.15 needs a name |
+| 7 | In the create transaction the owner membership is written first, then the wedding, then the album | A user who already has a wedding (two creates at once) fails on the unique `userId` index and gets `ALREADY_HAS_WEDDING`, not a confusing `SLUG_TAKEN` |
+| 8 | A server-made slug or photo token that clashes is tried again (3 tries in all). A slug the user chose that clashes gives `SLUG_TAKEN` with suggestions | Database 8 |
+| 9 | `validateQuery(schema)` puts the cleaned query string on `req.validQuery` | Express 5 does not allow replacing `req.query` |
+| 10 | `initModels()` (`server/src/config/models.ts`) builds every model's indexes at startup, before the server listens, and in the tests | Unique rules must hold from the first request, and the transaction needs its collections to exist |
+| 11 | The address check echoes at most 100 characters of the value it was given | A very long value is not sent back whole |
+| 12 | `findWeddingForUser` treats a wedding with `deleteRequestedAt` as no wedding | Database 6.2: owners and organizers lose access at once |
+| 13 | Server test files each use their own in-memory database (`mmm_test_<worker>`) | The files run at the same time; one file clearing users removed another file's users mid-test |

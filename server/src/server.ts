@@ -3,11 +3,14 @@
 import { createApp } from './app.js';
 import { connectDb, disconnectDb } from './config/db.js';
 import { env } from './config/env.js';
+import { initModels } from './config/models.js';
 import { logger } from './lib/logger.js';
 
 async function main() {
   await connectDb();
   logger.info('Connected to MongoDB');
+  // Indexes first, so unique rules hold from the first request (plan setup.md 4.4).
+  await initModels();
 
   const server = createApp().listen(env.PORT, () => {
     logger.info(`Server listening on http://localhost:${env.PORT} (${env.NODE_ENV})`);

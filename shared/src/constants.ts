@@ -212,3 +212,31 @@ export const PAGING = {
   maxLimit: 100,
   photoDefaultLimit: 60,
 } as const;
+
+// ---------- Wedding setup (PRD 7.2, database documents 4.4, 4.5 and 4.15, plan setup.md) ----------
+
+export const WEDDING = {
+  nameMaxLength: 60,
+  cityMaxLength: 80,
+  welcomeMessageMaxLength: 500,
+  storyMaxLength: 1000,
+  taglineMaxLength: 80,
+  relationshipLabelMaxLength: 40,
+  albumNameMaxLength: 60,
+  whatsappTemplateMaxLength: 500,
+  /** A wedding date must fall in these years, to catch typing slips (plan setup.md, answer 8). */
+  firstYear: 2000,
+  lastYear: 2099,
+} as const;
+
+/** The name stored for the one General album of every wedding. */
+export const GENERAL_ALBUM_NAME = 'General';
+
+/** Free addresses offered when one is taken: `-2`, `-3` ... up to `-tryUpTo`, the first `count` free ones. */
+export const SLUG_SUGGESTIONS = {
+  count: 3,
+  tryUpTo: 20,
+} as const;
+
+/** How long the setup screen waits after the last key before it checks the address. */
+export const SLUG_CHECK_DEBOUNCE_MS = 400;

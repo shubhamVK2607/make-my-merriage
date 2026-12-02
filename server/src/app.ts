@@ -16,6 +16,7 @@ import { createRateLimiters } from './middleware/rateLimit.js';
 import { requestLogger } from './middleware/requestLogger.js';
 import { securityHeaders } from './middleware/securityHeaders.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
+import { createWeddingsRouter } from './modules/weddings/weddings.routes.js';
 import { health } from './system/health.js';
 
 const clientDist = fileURLToPath(new URL('../../client/dist', import.meta.url));
@@ -44,6 +45,7 @@ export function createApp(): Express {
   api.use(createSessionMiddleware());
   // Module routes are mounted here as each feature is built.
   api.use('/auth', createAuthRouter(limiters));
+  api.use('/wedding', createWeddingsRouter());
   api.use(notFound);
   app.use('/api', api);
 
