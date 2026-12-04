@@ -13,6 +13,9 @@ export function newBrowser() {
   return {
     agent,
     post: (path: string, body?: object) => agent.post(path).set('Origin', ORIGIN).send(body),
+    patch: (path: string, body?: object) => agent.patch(path).set('Origin', ORIGIN).send(body),
+    put: (path: string, body?: object) => agent.put(path).set('Origin', ORIGIN).send(body),
+    del: (path: string) => agent.delete(path).set('Origin', ORIGIN),
     get: (path: string) => agent.get(path),
   };
 }
@@ -21,4 +24,22 @@ export function newBrowser() {
 export function sessionCookie(res: Response): string | undefined {
   const cookies = ([] as string[]).concat(res.headers['set-cookie'] ?? []);
   return cookies.find((cookie) => cookie.startsWith('mmm.sid='));
+}
+
+let helperUsers = 0;
+
+/** A new logged-in user who owns a wedding (Riya and Arjun, 27 February 2027). */
+export async function withWedding(date = '2027-02-27') {
+  helperUsers += 1;
+  const browser = newBrowser();
+  const email = `owner${helperUsers}@example.com`;
+  await browser.post('/api/auth/signup', { ...riya, email });
+  const created = await browser.post('/api/wedding', {
+    brideName: 'Riya',
+    groomName: 'Arjun',
+    date,
+    city: 'Patna',
+  });
+  if (created.status !== 201) throw new Error(`The test wedding was not created (${created.status})`);
+  return { ...browser, email, weddingId: created.body.id as string };
 }

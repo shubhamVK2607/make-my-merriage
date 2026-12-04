@@ -3,6 +3,7 @@
 // The `card` object is added with the digital card feature (plan setup.md, decisions).
 import { model, Schema, type InferSchemaType } from 'mongoose';
 import {
+  DATE_ONLY_PATTERN,
   DEFAULT_THEME,
   MONEY,
   REMINDER_DEFAULTS,
@@ -17,7 +18,6 @@ import {
 } from '@mmm/shared';
 
 const wholeNumber = { validator: Number.isInteger, message: 'must be a whole number' };
-const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 
 const reminderSettingsSchema = new Schema(
   {
@@ -67,7 +67,7 @@ const weddingSchema = new Schema(
       maxlength: WEDDING.nameMaxLength,
     },
     // Date only, `YYYY-MM-DD`. A past date is allowed.
-    date: { type: String, required: true, match: DATE_ONLY },
+    date: { type: String, required: true, match: DATE_ONLY_PATTERN },
     city: {
       type: String,
       required: true,

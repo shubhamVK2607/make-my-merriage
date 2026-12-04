@@ -134,6 +134,75 @@ export interface SlugCheck {
   websiteUrl: string;
 }
 
+// ---------- Events and schedules (API document section 8, plan events.md section 3) ----------
+
+export interface ScheduleItem {
+  id: Id;
+  time: TimeOnly;
+  title: string;
+  note?: string;
+}
+
+/** Families invited to the event and their replies. All 0 until the guests feature exists (plan events.md 2.6). */
+export interface EventCounts {
+  invitedFamilies: number;
+  yes: number;
+  no: number;
+  pending: number;
+  peopleConfirmed: number;
+}
+
+export interface Event {
+  id: Id;
+  name: string;
+  date: DateOnly;
+  startTime: TimeOnly;
+  endTime?: TimeOnly;
+  venueName?: string;
+  address?: string;
+  mapLink?: string;
+  description?: string;
+  dressCode?: string;
+  /** True for template events until date, time or venue is saved (database document 4.7). */
+  needsDetails: boolean;
+  templateKey?: string;
+  /** Always in time order. */
+  schedule: ScheduleItem[];
+  counts: EventCounts;
+  createdAt: DateTime;
+  updatedAt: DateTime;
+}
+
+/** One schedule item as sent. Checked by `scheduleItemSchema`. */
+export interface ScheduleItemInput {
+  time: TimeOnly;
+  title: string;
+  note?: string | null;
+}
+
+/** POST /api/events. Checked by `createEventSchema`. Empty text or `null` means "not set". */
+export interface EventInput {
+  name: string;
+  date: DateOnly;
+  startTime: TimeOnly;
+  endTime?: TimeOnly | null;
+  venueName?: string | null;
+  address?: string | null;
+  mapLink?: string | null;
+  description?: string | null;
+  dressCode?: string | null;
+  schedule?: ScheduleItemInput[];
+}
+
+/** PATCH /api/events/:id. Checked by `updateEventSchema`. A missing field is unchanged; `null` clears an optional one. */
+export type UpdateEventInput = Partial<EventInput>;
+
+/** POST /api/events/template/mithila. `skipped` lists the template keys that were already in the wedding. */
+export interface TemplateResult {
+  created: Event[];
+  skipped: string[];
+}
+
 /** GET /health (API document section 14). Not in the standard error shape. */
 export type HealthResponse =
   { status: 'ok'; db: 'ok'; time: DateTime } | { status: 'degraded'; db: 'down' };

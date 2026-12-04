@@ -240,3 +240,31 @@ This replaces app shell part 1 decision 5 (`AccountBar` is gone; the setup page 
 | 18 | On "Copy", a browser that refuses the clipboard gets the address selected instead | Plan 2.6 |
 | 19 | When a step changes, keyboard focus moves to the new step's heading | Keyboard and screen reader users know where they are |
 | 20 | The setup flow test lets the address check answer through a promise the test controls instead of fake timers, to show "checking" before "available" | Same check as the plan's, without fake timers fighting React Query's own timers |
+
+## 2026-12-03 · Events, stage A (backend)
+
+Plan: `docs/plans/events.md`, steps 1 to 14. Owner's answers 1 to 11: as recommended, plus the owner's changes 1 to 4 (draft 2).
+No new packages, no new settings.
+
+| # | Decision | Reason |
+| --- | --- | --- |
+| 1 | `DELETE /api/events/:id` answers **204** when no event of the caller's wedding has that id: already deleted, never existed, **or another wedding's event**. Nothing is deleted then. This differs from the CLAUDE.md rule "another wedding's record answers 404" (`GET`, `PATCH`, `PUT .../schedule` and duplicate still answer 404). Every query still includes `weddingId` | Owner's change 1. Deleting is safe to repeat (API 2.8), and the answer is the same for every id, so it tells nobody whether the id exists elsewhere |
+| 2 | Creating, duplicating, renaming and deleting an event, and the Mithila template, each run in one transaction (event and album together). Database 8 lists only wedding create and family delete | Answer 1: no event without its album, no album without its event |
+| 3 | The `weddingId + templateKey` index is **unique** (only when `templateKey` exists). Database 4.7 has a plain index | Answer 11: the same template event can never be added twice |
+| 4 | Template run twice at the same moment: the unique index makes the slower transaction fail with a duplicate key error, which rolls it back. The service then reads the keys that now exist, skips them and tries again (3 tries in all) | Owner's change 2. A test forces the clash and checks one Haldi and no leftover album |
+| 5 | The template is all or nothing at the limit: if the events still to add do not all fit under 30, nothing is added (`LIMIT_REACHED`, `details: { resource: 'events', limit: 30 }`) | Answer 5 |
+| 6 | Schedule items are always kept in time order; items with the same time keep the order they were sent in. There is no manual reorder (PRD EVT-2 says "reorder"). `PUT .../schedule` gives every item a new `_id` | Answer 2. Database 4.7 and API 8 keep the schedule in time order |
+| 7 | The end time must be after the start time on the same day; an event that ends after midnight is refused | Answer 3 |
+| 8 | Member routes use a new `requireWedding` middleware: a logged-in user with no wedding gets `403 NOT_ALLOWED` | The documents do not say. A user with no wedding has no role in any wedding |
+| 9 | A malformed `:id` answers `400 BAD_REQUEST` (new `validateParams`), not `VALIDATION_ERROR` | API 3.2: "a malformed path value" |
+| 10 | `counts` is in every `Event` answer and is always 0 until the guests feature exists (`countsFor` in the events service). The later clean-up steps of an event delete (invitations and family summaries, vendors, card, tasks, expenses, live streams, moving photos to General) are TODO comments in `deleteEvent` and `removeEventAlbum`, in database 6.1 order | Answer 7. There are no invitations or photos yet |
+| 11 | The events list is sorted by date, start time, then the order the events were added (`_id`), not by name | The 11 template events share a date and time, and keep the template's order |
+| 12 | `needsDetails` becomes false when a `PATCH` sends `date`, `startTime` or `venueName` (also when the venue is cleared with `null`) | API 8: "saving date, time or venue" |
+| 13 | Two meanings of empty: in a create, `null` or empty text means "not set"; in a `PATCH`, it means "clear the field" (`$unset`). Required fields cannot be `null` | API 2.4 |
+| 14 | A map link must start with `http://` or `https://`, have a host with a dot, and be at most 500 characters (`maps.app.goo.gl` short links pass) | PRD 7.5, database 4.7 |
+| 15 | Event dates use the same years as the wedding date (2000 to 2099), and reuse the `validation.weddingDateOutOfRange` text, which names only the years | Same typing-slip check as setup (answer 8 there) |
+| 16 | Two creates at the very same moment with 29 events could make 31 (the count is checked before saving). Accepted | Database 6.3: the service enforces counts; very unlikely at our size |
+| 17 | Built from the P1/P2 list: adding the template to existing events, duplicate ("Haldi (copy)", name cut to fit 60 characters, no `templateKey`, `needsDetails` copied, its own album) and the dress code field. Not built: the 12-month warning | Answer 6 |
+| 18 | `DATE_ONLY_PATTERN`, `TIME_PATTERN`, the `EVENT` limits and `EVENT_COPY_SUFFIX` live in `shared/src/constants.ts`; the weddings model now uses the shared date pattern. The text helpers (`optionalText`, `clearableText`, `requiredText`, `isRealDate`, `dateInYearsSchema`) moved from `wedding.ts` to `shared/src/schemas/text.ts`, with the same behaviour | Events and weddings share them |
+| 19 | New validation keys, whose English text is added with the screens (stage B1): `eventNameRequired`, `eventNameTooLong`, `eventDateRequired`, `startTimeRequired`, `timeInvalid`, `endTimeBeforeStart`, `venueNameTooLong`, `addressTooLong`, `mapLinkInvalid`, `descriptionTooLong`, `dressCodeTooLong`, `scheduleTimeRequired`, `scheduleTitleRequired`, `scheduleTitleTooLong`, `scheduleNoteTooLong`, `scheduleTooMany`, `scheduleInvalid` | All visible text lives in `translation.json` |
+| 20 | `EventInput` and `UpdateEventInput` are written out as types in `api-types.ts`, not taken from the schemas | The schemas use preprocessing, whose input type is `unknown` |

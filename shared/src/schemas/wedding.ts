@@ -4,38 +4,13 @@
 import { z } from 'zod';
 import { SLUG_MAX_LENGTH, SLUG_MIN_LENGTH, SLUG_PATTERN, THEMES, WEDDING } from '../constants.js';
 import { emailSchema } from './auth.js';
-
-/** null, or text that is empty after trimming, becomes undefined. */
-const blankToUndefined = (value: unknown) =>
-  value === null || (typeof value === 'string' && value.trim() === '') ? undefined : value;
-
-/** Optional text: trimmed, at most `max` characters, left out when empty. */
-function optionalText(max: number, tooLongKey: string) {
-  return z.preprocess(
-    blankToUndefined,
-    z.string({ error: 'validation.textInvalid' }).trim().max(max, { error: tooLongKey }).optional(),
-  );
-}
-
-/** Required text: trimmed, 1 to `max` characters. Any language (Unicode) is allowed. */
-function requiredText(max: number, requiredKey: string, tooLongKey: string) {
-  return z
-    .string({ error: requiredKey })
-    .trim()
-    .min(1, { error: requiredKey, abort: true })
-    .max(max, { error: tooLongKey });
-}
-
-/** True when `YYYY-MM-DD` is a real calendar date (so `2027-02-30` is false). */
-export function isRealDate(text: string): boolean {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
-  if (!match) return false;
-  const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
-  const date = new Date(Date.UTC(year, month - 1, day));
-  return (
-    date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
-  );
-}
+import {
+  blankToUndefined,
+  dateInYearsSchema,
+  isRealDate,
+  optionalText,
+  requiredText,
+} from './text.js';
 
 /** A date with no time, `YYYY-MM-DD`, that really exists. */
 export const dateOnlySchema = z
@@ -44,18 +19,7 @@ export const dateOnlySchema = z
   .refine(isRealDate, { error: 'validation.dateInvalid' });
 
 /** The main wedding day: a real date between the years 2000 and 2099. A past date is allowed. */
-export const weddingDateSchema = z
-  .string({ error: 'validation.weddingDateRequired' })
-  .trim()
-  .min(1, { error: 'validation.weddingDateRequired', abort: true })
-  .refine(isRealDate, { error: 'validation.dateInvalid', abort: true })
-  .refine(
-    (date) => {
-      const year = Number(date.slice(0, 4));
-      return year >= WEDDING.firstYear && year <= WEDDING.lastYear;
-    },
-    { error: 'validation.weddingDateOutOfRange' },
-  );
+export const weddingDateSchema = dateInYearsSchema('validation.weddingDateRequired');
 
 /**
  * A website address: trimmed, lowercased, 3 to 40 lowercase letters, digits and inner hyphens.

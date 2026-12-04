@@ -96,6 +96,13 @@ export async function getWedding(weddingId: string | undefined): Promise<Wedding
   return toWeddingAnswer(wedding as WeddingRecord);
 }
 
+/** The wedding day (`YYYY-MM-DD`), for other modules (the Mithila template uses it as every event's date). */
+export async function getWeddingDate(weddingId: string): Promise<string> {
+  const wedding = await Wedding.findOne({ _id: weddingId }).select('date').lean();
+  if (!wedding) throw new AppError('NOT_FOUND', 'You do not have a wedding yet.');
+  return wedding.date;
+}
+
 // ---------- Addresses ----------
 
 /** `riya-arjun-27feb-2` gives `riya-arjun-27feb`. */

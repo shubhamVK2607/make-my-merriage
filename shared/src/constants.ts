@@ -240,3 +240,26 @@ export const SLUG_SUGGESTIONS = {
 
 /** How long the setup screen waits after the last key before it checks the address. */
 export const SLUG_CHECK_DEBOUNCE_MS = 400;
+
+// ---------- Dates and times (database document 2) ----------
+
+/** A date with no time: `2027-02-27`. Whether the date really exists is checked by the schemas. */
+export const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+/** A 24-hour time: `00:00` to `23:59`. */
+export const TIME_PATTERN = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
+
+// ---------- Events and schedules (PRD 7.5, database document 4.7, plan events.md) ----------
+
+export const EVENT = {
+  nameMaxLength: 60,
+  venueNameMaxLength: 100,
+  addressMaxLength: 300,
+  mapLinkMaxLength: 500,
+  descriptionMaxLength: 500,
+  dressCodeMaxLength: 100,
+  scheduleTitleMaxLength: 80,
+  scheduleNoteMaxLength: 200,
+} as const;
+
+/** Added to the name of a duplicated event: "Haldi (copy)" (API document 8). A stored value, like "General". */
+export const EVENT_COPY_SUFFIX = ' (copy)';
