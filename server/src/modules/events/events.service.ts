@@ -80,6 +80,19 @@ async function checkRoom(weddingId: Types.ObjectId, adding: number): Promise<voi
   }
 }
 
+/**
+ * The start of `text`, at most `max` long, never cutting a character such as an emoji in half (which would be
+ * saved as "�"). The length counts like `String.length`, the same way the name limit is checked.
+ */
+function cutWholeCharacters(text: string, max: number): string {
+  let out = '';
+  for (const char of text) {
+    if (out.length + char.length > max) break;
+    out += char;
+  }
+  return out;
+}
+
 function isDuplicateKeyError(err: unknown): boolean {
   return (err as { code?: unknown } | null)?.code === 11000;
 }
@@ -144,8 +157,14 @@ function answersFor(events: EventRecord[]): EventAnswer[] {
   });
 }
 
-async function readEvent(weddingId: Types.ObjectId, id: string): Promise<EventRecord | null> {
-  return (await Event.findOne({ _id: id, weddingId }).lean()) as EventRecord | null;
+async function readEvent(
+  weddingId: Types.ObjectId,
+  id: string,
+  session?: ClientSession,
+): Promise<EventRecord | null> {
+  return (await Event.findOne({ _id: id, weddingId })
+    .session(session ?? null)
+    .lean()) as EventRecord | null;
 }
 
 async function readEventsByIds(
@@ -228,6 +247,11 @@ export async function createEvent(
  * PATCH /api/events/:id. Only the fields sent change; `null` removes an optional field. The end time is checked
  * against the start time after merging with the stored values. Saving a date, start time or venue clears
  * `needsDetails`. A new name renames the album in the same transaction.
+ *
+ * The read, the time check and the write all run in one transaction. If someone else changes the event after
+ * this read, the write fails with a write conflict and the whole callback runs again with fresh values, so two
+ * edits at the same moment can never save an end before the start. (`timestamps` always changes `updatedAt`, so
+ * the write is never a no-op that would skip the conflict.)
  */
 export async function updateEvent(
   user: SessionUser,
@@ -236,8 +260,6 @@ export async function updateEvent(
   input: UpdateEventData,
 ): Promise<EventAnswer> {
   const weddingId = new Types.ObjectId(weddingIdText);
-  const current = await readEvent(weddingId, id);
-  if (!current) throw notFound();
 
   const set: Record<string, unknown> = { updatedBy: new Types.ObjectId(user.id) };
   const unset: Record<string, ''> = {};
@@ -250,17 +272,20 @@ export async function updateEvent(
     else if (value !== undefined) set[field] = value;
   }
   if (input.schedule !== undefined) set.schedule = sortedSchedule(input.schedule);
-
-  const start = input.startTime ?? current.startTime;
-  const end = input.endTime === null ? undefined : (input.endTime ?? current.endTime ?? undefined);
-  if (end !== undefined && end <= start) throw endBeforeStartError();
-
   if (input.date !== undefined || input.startTime !== undefined || input.venueName !== undefined) {
     set.needsDetails = false;
   }
 
-  const renamed = input.name !== undefined && input.name !== current.name;
   await inTransaction(async (session) => {
+    const current = await readEvent(weddingId, id, session);
+    if (!current) throw notFound();
+
+    const start = input.startTime ?? current.startTime;
+    const end =
+      input.endTime === null ? undefined : (input.endTime ?? current.endTime ?? undefined);
+    if (end !== undefined && end <= start) throw endBeforeStartError();
+
+    const renamed = input.name !== undefined && input.name !== current.name;
     await Event.updateOne(
       { _id: current._id, weddingId },
       { $set: set, ...(Object.keys(unset).length > 0 ? { $unset: unset } : {}) },
@@ -382,7 +407,10 @@ export async function duplicateEvent(
   await checkRoom(weddingId, 1);
 
   const userId = new Types.ObjectId(user.id);
-  const base = source.name.slice(0, EVENT.nameMaxLength - EVENT_COPY_SUFFIX.length).trimEnd();
+  const base = cutWholeCharacters(
+    source.name,
+    EVENT.nameMaxLength - EVENT_COPY_SUFFIX.length,
+  ).trimEnd();
   const optional = Object.fromEntries(
     OPTIONAL_FIELDS.flatMap((field) => (source[field] ? [[field, source[field]]] : [])),
   );

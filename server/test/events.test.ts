@@ -150,6 +150,43 @@ describe('PATCH /api/events/:id and PUT /api/events/:id/schedule', () => {
     });
   });
 
+  it('never saves an end before the start when another edit lands at the same moment', async () => {
+    const owner = await withWedding();
+    const created = await addEvent(owner); // 10:00, no end time
+    const id = created.body.id as string;
+
+    // This PATCH reads the event (10:00, no end); right after, another edit moves the start to 12:00.
+    const realFindOne = Event.findOne.bind(Event);
+    vi.spyOn(Event, 'findOne').mockImplementationOnce(((...args: Parameters<typeof realFindOne>) => {
+      const query = realFindOne(...args);
+      const racing = {
+        session: (session: mongoose.ClientSession | null) => {
+          query.session(session);
+          return racing;
+        },
+        lean: async () => {
+          const seen = await query.lean();
+          await Event.collection.updateOne(
+            { _id: new mongoose.Types.ObjectId(id) },
+            { $set: { startTime: '12:00' } },
+          );
+          return seen;
+        },
+      };
+      return racing;
+    }) as never);
+
+    const res = await owner.patch(`/api/events/${id}`, { endTime: '11:00' });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatchObject({
+      code: 'VALIDATION_ERROR',
+      details: [{ field: 'endTime', message: 'validation.endTimeBeforeStart' }],
+    });
+    const stored = await Event.findById(id).lean();
+    expect(stored?.startTime).toBe('12:00');
+    expect(stored?.endTime).toBeUndefined();
+  });
+
   it('saves the schedule in time order and refuses 31 items', async () => {
     const owner = await withWedding();
     const created = await addEvent(owner);
@@ -300,6 +337,19 @@ describe('POST /api/events/:id/duplicate', () => {
     });
     expect(res.body.templateKey).toBeUndefined();
     expect((await Album.findOne({ eventId: res.body.id }).lean())?.name).toBe('Haldi (copy)');
+  });
+
+  it('cuts a long name without splitting an emoji', async () => {
+    const owner = await withWedding();
+    // 52 letters and a ring emoji (2 code units): 54 long. Only 53 fit before " (copy)".
+    const created = await addEvent(owner, { ...haldi, name: `${'a'.repeat(52)}💍` });
+    expect(created.status).toBe(201);
+
+    const res = await owner.post(`/api/events/${created.body.id}/duplicate`);
+    expect(res.status).toBe(201);
+    expect(res.body.name).toBe(`${'a'.repeat(52)} (copy)`);
+    expect(res.body.name).not.toContain('�');
+    expect((await Album.findOne({ eventId: res.body.id }).lean())?.name).toBe(res.body.name);
   });
 });
 
