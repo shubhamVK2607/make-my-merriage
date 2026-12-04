@@ -808,6 +808,9 @@
     "password": {
       "show": "Show password",
       "hide": "Hide password"
+    },
+    "panel": {
+      "close": "Close panel"
     }
   },
   "auth": {
@@ -930,7 +933,18 @@
     "textInvalid": "Enter text",
     "welcomeMessageTooLong": "Use at most {{welcomeMax}} characters",
     "storyTooLong": "Use at most {{storyMax}} characters",
-    "taglineTooLong": "Use at most {{taglineMax}} characters"
+    "taglineTooLong": "Use at most {{taglineMax}} characters",
+    "eventNameRequired": "Enter an event name",
+    "eventNameTooLong": "Use at most {{eventNameMax}} characters",
+    "eventDateRequired": "Choose a date",
+    "startTimeRequired": "Choose a start time",
+    "timeInvalid": "Choose a real time",
+    "endTimeBeforeStart": "End time must be after the start time",
+    "venueNameTooLong": "Use at most {{venueMax}} characters",
+    "addressTooLong": "Use at most {{addressMax}} characters",
+    "mapLinkInvalid": "Enter a full web address",
+    "descriptionTooLong": "Use at most {{descriptionMax}} characters",
+    "dressCodeTooLong": "Use at most {{dressCodeMax}} characters"
   },
   "weddingSetup": {
     "panel": {
@@ -1025,6 +1039,66 @@
         "invite": "Invite everyone"
       },
       "dashboard": "Go to your dashboard"
+    }
+  },
+  "events": {
+    "banner": {
+      "couple": "{{bride}} & {{groom}}",
+      "dateCity": "{{date}} · {{city}}"
+    },
+    "header": {
+      "title": "Events",
+      "subtitle": "Every ceremony, in date order.",
+      "addTemplate": "Add Mithila events",
+      "add": "Add event"
+    },
+    "list": {
+      "label": "Events by date",
+      "noVenue": "No venue yet",
+      "needsDetails": "Needs date and venue"
+    },
+    "state": {
+      "loading": "Loading events",
+      "errorTitle": "Could not load events",
+      "errorText": "Something went wrong on our side. Please try again.",
+      "retry": "Try again",
+      "emptyTitle": "No events yet",
+      "emptyText": "Start with the Mithila wedding ceremonies or add your own.",
+      "useTemplate": "Use the Mithila template"
+    },
+    "limit": {
+      "reached": "You've reached the limit of {{limit}} events for this wedding. Remove an event to add another."
+    },
+    "template": {
+      "added_one": "{{count}} event added",
+      "added_other": "{{count}} events added",
+      "allExist": "All Mithila events are already in your list.",
+      "wouldPassLimit": "Adding the Mithila events would pass the limit of {{limit}} events. Remove some events first.",
+      "failed": "Something went wrong on our side. Please try again."
+    },
+    "form": {
+      "addTitle": "Add event",
+      "optional": "Optional",
+      "name": "Name",
+      "namePlaceholder": "e.g. Sangeet",
+      "date": "Date",
+      "startTime": "Start time",
+      "endTime": "End time",
+      "venueName": "Venue name",
+      "venuePlaceholder": "e.g. Maurya Hotel",
+      "address": "Address",
+      "addressPlaceholder": "Street, area, city",
+      "mapLink": "Map link",
+      "mapLinkPlaceholder": "https://maps.google.com/...",
+      "description": "Description",
+      "descriptionPlaceholder": "Notes for guests or organizers",
+      "dressCode": "Dress code",
+      "dressCodePlaceholder": "e.g. Traditional",
+      "cancel": "Cancel",
+      "save": "Save event",
+      "saving": "Saving...",
+      "serverError": "Something went wrong on our side. Please try again.",
+      "limitReached": "You can add up to {{limit}} events."
     }
   }
 }

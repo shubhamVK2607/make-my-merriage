@@ -9,6 +9,7 @@ import {
   formatRupees,
   formatShortDate,
   formatTime,
+  formatTimeRange,
   timeAgoParts,
   todayInIndia,
 } from './format';
@@ -40,6 +41,11 @@ describe('dates and times', () => {
     expect(formatTime('18:30')).toBe('6:30 PM');
     expect(formatTime('00:05')).toBe('12:05 AM');
     expect(formatTime('12:00')).toBe('12:00 PM');
+  });
+
+  it('writes a time range, or only the start without an end', () => {
+    expect(formatTimeRange('16:00', '19:00')).toBe('4:00 PM – 7:00 PM');
+    expect(formatTimeRange('10:00')).toBe('10:00 AM');
   });
 
   it('writes a date-time in India time', () => {

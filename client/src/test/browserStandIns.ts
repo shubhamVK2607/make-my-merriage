@@ -1,4 +1,5 @@
-// Small stand-ins for browser features that jsdom does not have: `matchMedia` and `IntersectionObserver`.
+// Small stand-ins for browser features that jsdom does not have: `matchMedia`, `IntersectionObserver` and
+// the `<dialog>` methods `showModal` and `close`.
 // `setReducedMotion(true)` makes "prefers-reduced-motion: reduce" match, so counters and bars show their final values.
 
 let reducedMotion = false;
@@ -31,9 +32,27 @@ class FakeIntersectionObserver {
   }
 }
 
+/** `<dialog>` methods jsdom lacks: open and close it by the `open` attribute, and fire `close` like a browser. */
+function installDialogStandIns() {
+  const proto = HTMLDialogElement.prototype;
+  if (typeof proto.showModal !== 'function') {
+    proto.showModal = function showModal(this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+  }
+  if (typeof proto.close !== 'function') {
+    proto.close = function close(this: HTMLDialogElement) {
+      if (!this.hasAttribute('open')) return;
+      this.removeAttribute('open');
+      this.dispatchEvent(new Event('close'));
+    };
+  }
+}
+
 export function installBrowserStandIns() {
   window.matchMedia = ((query: string) =>
     new FakeMediaQueryList(query)) as unknown as typeof window.matchMedia;
   globalThis.IntersectionObserver =
     FakeIntersectionObserver as unknown as typeof IntersectionObserver;
+  installDialogStandIns();
 }

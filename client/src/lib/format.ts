@@ -59,6 +59,11 @@ export function formatTime(time: TimeOnly): string {
   return `${hour12}:${String(minutes).padStart(2, '0')} ${suffix}`;
 }
 
+/** "4:00 PM – 7:00 PM", or only the start time when there is no end time. */
+export function formatTimeRange(start: TimeOnly, end?: TimeOnly): string {
+  return end ? `${formatTime(start)} – ${formatTime(end)}` : formatTime(start);
+}
+
 /** 2 Dec, 9:00 AM in India time, from a UTC date-time. */
 export function formatDateTimeShort(value: DateTime): string {
   const date = new Date(value);
@@ -111,6 +116,11 @@ export function capitaliseWords(text: string): string {
     /(^|\s)(\S)/gu,
     (_match, space: string, letter: string) => `${space}${letter.toLocaleUpperCase()}`,
   );
+}
+
+/** The first word of a name: "Riya Sharma" gives "Riya". */
+export function firstWord(name: string): string {
+  return name.trim().split(/\s+/)[0] ?? name;
 }
 
 /** First letters of the first two words of the name: "Riya Sharma" gives "RS". */

@@ -30,7 +30,6 @@ const publicPages: Page[] = [
 
 // Planning app pages: logged in and with a wedding, shown inside the app shell (sidebar and page frame).
 const memberPages: Page[] = [
-  { path: '/app/events', nameKey: 'pages.events' },
   { path: '/app/events/:id', nameKey: 'pages.eventDetail' },
   { path: '/app/guests', nameKey: 'pages.guests' },
   { path: '/app/guests/grid', nameKey: 'pages.guestGrid' },
@@ -95,6 +94,14 @@ export const routes: RouteObject[] = [
                 lazy: async () => {
                   const { DashboardPage } = await import('@/features/dashboard/DashboardPage');
                   return { Component: DashboardPage };
+                },
+              },
+              // The events list is also only loaded when opened (plan events.md 2.1).
+              {
+                path: '/app/events',
+                lazy: async () => {
+                  const { EventsPage } = await import('@/features/events/EventsPage');
+                  return { Component: EventsPage };
                 },
               },
               ...placeholders(memberPages, { embedded: true }),
