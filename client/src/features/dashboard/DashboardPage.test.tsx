@@ -1,11 +1,12 @@
 // The Dashboard with the dummy data for each state. "Today" is fixed so the dates never change.
-import type { Me, Wedding } from '@mmm/shared';
+import type { Event, Me, Wedding } from '@mmm/shared';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getMe } from '@/features/auth/api';
+import { listEvents } from '@/features/events/api';
 import { getWedding } from '@/features/wedding/api';
 import { setReducedMotion } from '@/test/browserStandIns';
 import { getDashboard } from './api';
@@ -15,6 +16,7 @@ import { buildDummyDashboard, type FixtureState } from './dummy/dashboardFixture
 vi.mock('@/features/auth/api', () => ({ getMe: vi.fn() }));
 vi.mock('./api', () => ({ getDashboard: vi.fn() }));
 vi.mock('@/features/wedding/api', () => ({ getWedding: vi.fn() }));
+vi.mock('@/features/events/api', () => ({ listEvents: vi.fn() }));
 const getMeMock = vi.mocked(getMe);
 const getDashboardMock = vi.mocked(getDashboard);
 
@@ -213,8 +215,9 @@ describe('Dashboard', () => {
   });
 });
 
-describe('Dashboard header with a real wedding (plan setup.md 2.7)', () => {
+describe('Dashboard with a real wedding (plans setup.md 2.7 and events.md 2.5)', () => {
   const getWeddingMock = vi.mocked(getWedding);
+  const listEventsMock = vi.mocked(listEvents);
 
   const sita: Wedding = {
     id: 'w1',
@@ -237,7 +240,31 @@ describe('Dashboard header with a real wedding (plan setup.md 2.7)', () => {
     vi.unstubAllEnvs();
     sessionStorage.clear();
     getWeddingMock.mockReset();
+    listEventsMock.mockReset();
   });
+
+  const realMe: Me = {
+    ...riya,
+    wedding: {
+      id: 'w1',
+      slug: 'sita-ram-10mar',
+      role: 'owner',
+      brideName: 'Sita',
+      groomName: 'Ram',
+    },
+  };
+
+  function makeEvent(extra: Partial<Event> & Pick<Event, 'id' | 'name' | 'date'>): Event {
+    return {
+      startTime: '10:00',
+      needsDetails: false,
+      schedule: [],
+      counts: { invitedFamilies: 0, yes: 0, no: 0, pending: 0, peopleConfirmed: 0 },
+      createdAt: '2026-11-20T10:00:00.000Z',
+      updatedAt: '2026-11-20T10:00:00.000Z',
+      ...extra,
+    };
+  }
 
   it('shows the real names, date, city and days left, even with the dev switch on', async () => {
     vi.stubEnv('DEV', true);
@@ -247,6 +274,7 @@ describe('Dashboard header with a real wedding (plan setup.md 2.7)', () => {
       wedding: { id: 'w1', slug: sita.slug, role: 'owner', brideName: 'Sita', groomName: 'Ram' },
     });
     getWeddingMock.mockResolvedValue(sita);
+    listEventsMock.mockResolvedValue([]);
     showState('normal');
     renderDashboard();
 
@@ -257,6 +285,31 @@ describe('Dashboard header with a real wedding (plan setup.md 2.7)', () => {
     expect(screen.queryByRole('heading', { name: 'Riya & Arjun' })).toBeNull();
   });
 
+  it('shows the real upcoming events, leaves out past ones, and ticks "Add events"', async () => {
+    getMeMock.mockResolvedValue(realMe);
+    getWeddingMock.mockResolvedValue(sita);
+    listEventsMock.mockResolvedValue([
+      makeEvent({ id: 'sagun', name: 'Sagun', date: '2026-11-20', venueName: 'Home' }),
+      makeEvent({ id: 'tilak', name: 'Tilak', date: '2027-01-03', venueName: 'Maurya Hotel' }),
+      makeEvent({ id: 'haldi', name: 'Haldi', date: '2027-03-09', needsDetails: true }),
+    ]);
+    // The dummy "empty" state: no events and only 1 of 6 steps done.
+    showState('empty');
+    renderDashboard();
+
+    expect(await screen.findByRole('heading', { name: 'Tilak', level: 3 })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Haldi', level: 3 })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Sagun', level: 3 })).toBeNull();
+    expect(screen.getByText('2 scheduled')).toBeTruthy();
+    expect(screen.getByText('Next: Tilak in 35 days')).toBeTruthy();
+    // Haldi is a template event that still needs details; Tilak shows its venue.
+    expect(screen.getAllByText('Needs venue')).toHaveLength(1);
+    expect(screen.getByText('Maurya Hotel')).toBeTruthy();
+    // "Add events" is now done: 2 of 6.
+    expect(screen.getByText('2 of 6 done')).toBeTruthy();
+    expect(screen.getByRole('link', { name: /^Add events.*done/ })).toBeTruthy();
+  });
+
   it('keeps the dummy header with the fake wedding, and never asks for a real one', async () => {
     vi.stubEnv('DEV', true);
     sessionStorage.setItem('mmm.devWedding', 'on');
@@ -265,5 +318,6 @@ describe('Dashboard header with a real wedding (plan setup.md 2.7)', () => {
 
     expect(await screen.findByRole('heading', { name: 'Riya & Arjun', level: 1 })).toBeTruthy();
     expect(getWeddingMock).not.toHaveBeenCalled();
+    expect(listEventsMock).not.toHaveBeenCalled();
   });
 });

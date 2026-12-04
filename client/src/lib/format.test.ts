@@ -3,6 +3,7 @@ import {
   capitaliseWords,
   addDays,
   daysFromToday,
+  durationParts,
   formatDateBlock,
   formatDateTimeShort,
   formatLongDate,
@@ -10,6 +11,7 @@ import {
   formatShortDate,
   formatTime,
   formatTimeRange,
+  formatWeekday,
   timeAgoParts,
   todayInIndia,
 } from './format';
@@ -46,6 +48,16 @@ describe('dates and times', () => {
   it('writes a time range, or only the start without an end', () => {
     expect(formatTimeRange('16:00', '19:00')).toBe('4:00 PM – 7:00 PM');
     expect(formatTimeRange('10:00')).toBe('10:00 AM');
+  });
+
+  it('names the weekday of a date', () => {
+    expect(formatWeekday('2027-02-25')).toBe('Thursday');
+  });
+
+  it('splits a duration into hours and minutes', () => {
+    expect(durationParts('10:00', '13:00')).toEqual({ hours: 3, minutes: 0 });
+    expect(durationParts('18:30', '20:15')).toEqual({ hours: 1, minutes: 45 });
+    expect(durationParts('10:00', '10:40')).toEqual({ hours: 0, minutes: 40 });
   });
 
   it('writes a date-time in India time', () => {

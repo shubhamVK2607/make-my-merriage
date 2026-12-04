@@ -2,13 +2,14 @@
 // start of each event's own key (`['events', id]`), so clearing it refreshes both.
 import type { QueryClient } from '@tanstack/react-query';
 import { useQuery } from '@tanstack/react-query';
-import { DASHBOARD_QUERY_KEY } from '@/features/dashboard/hooks/useDashboard';
+import { DASHBOARD_QUERY_KEY } from '@/features/dashboard/queryKey';
 import { listEvents } from '../api';
 
 export const EVENTS_QUERY_KEY = ['events'] as const;
 
-export function useEvents() {
-  return useQuery({ queryKey: EVENTS_QUERY_KEY, queryFn: listEvents });
+/** `enabled: false` waits (the dashboard reads the events only for a real wedding). */
+export function useEvents({ enabled = true }: { enabled?: boolean } = {}) {
+  return useQuery({ queryKey: EVENTS_QUERY_KEY, queryFn: listEvents, enabled });
 }
 
 /** After any event change: the list (and every event) and the dashboard are read again. */

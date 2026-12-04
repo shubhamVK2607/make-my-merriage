@@ -288,3 +288,27 @@ Plan: `docs/plans/events.md`, steps 15 to 19a. No new packages, no backend or sh
 | 11 | The couple banner shows a grey block while the wedding loads, and nothing if it cannot be read | The rest of the page still works without it |
 | 12 | Event cards: hover and keyboard focus lift the card 2 px, add a bigger shadow and a burgundy border, and slide the arrow 2 px right (150 ms, `motion-safe:` only). The whole card is one link to `/app/events/:id`, which still shows its placeholder until B2 | Plan 2.7 |
 | 13 | Text placeholders follow the plan, not the frames: "e.g. Sangeet" (frame: "e.g. Sangeet Night"), "Street, area, city" (frame: "Street address, city"), "Notes for guests or organizers" (frame: "...or coordinators..."); "No venue yet" instead of "Venue TBD" | The plan decides the content |
+
+## 2026-12-05 · Events, stage B2 (event detail, schedule, delete, duplicate, dashboard)
+
+Plan: `docs/plans/events.md`, steps 20 to 24. No new packages, no backend or shared changes.
+
+| # | Decision | Reason |
+| --- | --- | --- |
+| 1 | `DASHBOARD_QUERY_KEY` moved to `features/dashboard/queryKey.ts`, and `useEvents` takes `{ enabled }` | The dashboard hook now reads the events and the events hooks clear the dashboard; with the key in its own file the two hook files do not import each other |
+| 2 | Edit compares the form with the event **as it was when the panel opened**, and sends only what changed. Nothing changed closes the panel without asking the server | The page refreshes every 30 seconds; comparing with the newest event could send back a value someone else just changed |
+| 3 | Edit answered `NOT_FOUND`: the panel closes, the event is read again, and the page shows "Event not found". The same for a schedule save or Duplicate that answers `NOT_FOUND` | Plan 2.3 |
+| 4 | After Delete the page first moves to `/app/events` and waits for the move, then drops the event from the cache and refreshes the list and dashboard. A failed delete keeps the dialog open with the red "Something went wrong" line | Refreshing first asks for the deleted event while its page is open, so "Event not found" would flash. The plan does not say what a failed delete shows |
+| 5 | Duplicate is the third white button in the hero (answer 6). After it, the copy's page opens ("Haldi (copy)"). `LIMIT_REACHED` shows a red line "You can add up to 30 events. Remove an event to duplicate this one."; other failures the usual red line. The button is not disabled at 30 events | The plan does not say where Duplicate leads; the copy is usually edited next. The detail page does not read the whole list, so the server's answer decides |
+| 6 | Schedule rows are white cards on the 2 px burgundy line, each with a burgundy dot, not the frames' tinted rows. The inline item form is a white card with the 3 px burgundy top border (like the info cards), not the frames' beige box | Owner's instruction for B2: no grey or lavender flat cards |
+| 7 | Hover and keyboard focus: info cards get a burgundy border, a bigger shadow and a 2 px lift (as the hovered Venue card in the frame); schedule rows get the border and shadow, and their dot grows a little, but the row does not move (plan 2.7). No movement with "reduce motion" | Plan 2.7 and the owner's instruction |
+| 8 | Info cards: Venue is wider (`1fr 1fr 1.6fr 1fr` on desktop; on tablet it takes a full row), "Open map" sits on its own line at the bottom of the card, with hidden text "(opens in a new tab)". Without a venue name the card says "No venue yet" and still shows the address and map link if set | Frame "Schedule filled" and the owner's instruction |
+| 9 | Duration under the time: "3 hours", "1 hour 45 minutes", "40 minutes" | The plan gives only "3 hours" |
+| 10 | The "N items" pill and the header's **Add item** show only when there are items (frame "Schedule empty" has neither; its card has its own **Add item**). **Add item** is disabled while the add form is open, and at 30 items with the grey line | Frames and plan 2.4 |
+| 11 | The item form: the Time field gets focus when it opens, Escape cancels it. The row buttons are named "Edit item: Lunch" and "Delete item: Lunch" | Each button has its own name for screen readers |
+| 12 | If the item being edited disappears in a refresh (someone else saved the schedule, which gives every item a new id), the form stays open above the list and saving it adds the item | Nothing typed is thrown away without a word |
+| 13 | `NOT_FOUND` and `BAD_REQUEST` are not asked again (the "not found" page shows at once). A failed 30-second refresh keeps the event that is already shown | Only a real "not found" should replace the page |
+| 14 | Dashboard with a real wedding: it waits for the events as well, and shows its error card if they cannot be read the first time. A failed later refresh keeps the events shown | Same as the header (setup stage B decision 15) |
+| 15 | New `ConfirmDialog` (`client/src/components`): centred `<dialog>`, fades and grows from 95% in 150 ms (at once with "reduce motion"), **Cancel** gets focus first, the red button shows a spinner while it works | Plan 2.7 and PRD GEN-4: Enter never deletes by accident |
+| 16 | The hero's name uses the display font (Fraunces); the frames mix Inter and a serif. The hero buttons are 40 px with a white keyboard outline | Plan 2.4 and 2.7 |
+| 17 | The detail page's load error reuses the list's card as it is ("Could not load events") | Plan 2.4: "the same error card as the list" |

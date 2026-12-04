@@ -944,7 +944,13 @@
     "addressTooLong": "Use at most {{addressMax}} characters",
     "mapLinkInvalid": "Enter a full web address",
     "descriptionTooLong": "Use at most {{descriptionMax}} characters",
-    "dressCodeTooLong": "Use at most {{dressCodeMax}} characters"
+    "dressCodeTooLong": "Use at most {{dressCodeMax}} characters",
+    "scheduleTimeRequired": "Choose a time",
+    "scheduleTitleRequired": "Enter a title",
+    "scheduleTitleTooLong": "Use at most {{scheduleTitleMax}} characters",
+    "scheduleNoteTooLong": "Use at most {{scheduleNoteMax}} characters",
+    "scheduleTooMany": "An event can have up to {{scheduleMax}} schedule items.",
+    "scheduleInvalid": "Check the schedule items"
   },
   "weddingSetup": {
     "panel": {
@@ -1098,7 +1104,74 @@
       "save": "Save event",
       "saving": "Saving...",
       "serverError": "Something went wrong on our side. Please try again.",
-      "limitReached": "You can add up to {{limit}} events."
+      "limitReached": "You can add up to {{limit}} events.",
+      "editTitle": "Edit event",
+      "usuallyHeldAt": {
+        "bride": "Usually held at: bride's side",
+        "groom": "Usually held at: groom's side",
+        "both": "Usually held at: both sides"
+      }
+    },
+    "detail": {
+      "back": "Events",
+      "label": "Event details",
+      "loading": "Loading event",
+      "edit": "Edit",
+      "duplicate": "Duplicate",
+      "delete": "Delete",
+      "duplicateLimit": "You can add up to {{limit}} events. Remove an event to duplicate this one.",
+      "duplicateFailed": "Something went wrong on our side. Please try again.",
+      "detailsLabel": "Date, time and place",
+      "date": "Date",
+      "time": "Time",
+      "venue": "Venue",
+      "dressCode": "Dress code",
+      "openMap": "Open map",
+      "newTab": "(opens in a new tab)",
+      "durationHours_one": "{{count}} hour",
+      "durationHours_other": "{{count}} hours",
+      "durationMinutes_one": "{{count}} minute",
+      "durationMinutes_other": "{{count}} minutes",
+      "durationBoth": "{{hours}} {{minutes}}"
+    },
+    "schedule": {
+      "title": "Schedule",
+      "count_one": "{{count}} item",
+      "count_other": "{{count}} items",
+      "add": "Add item",
+      "listLabel": "Schedule items",
+      "emptyTitle": "No schedule items yet",
+      "emptyText": "Add the timings for this event.",
+      "limit": "An event can have up to {{limit}} schedule items.",
+      "formLabel": "Schedule item",
+      "time": "Time",
+      "titleLabel": "Title",
+      "titlePlaceholder": "e.g. Floral shower",
+      "note": "Note",
+      "notePlaceholder": "Short detail",
+      "cancel": "Cancel",
+      "save": "Save item",
+      "saving": "Saving...",
+      "failed": "Something went wrong on our side. Please try again.",
+      "editItem": "Edit item: {{title}}",
+      "deleteItem": "Delete item: {{title}}",
+      "deleteTitle": "Delete this item?",
+      "deleteText": "‘{{title}}’ will be removed.",
+      "deleteConfirm": "Delete item",
+      "deleting": "Deleting..."
+    },
+    "delete": {
+      "title": "Delete {{name}}?",
+      "text": "Its details and schedule will be removed.",
+      "cancel": "Cancel",
+      "confirm": "Delete event",
+      "deleting": "Deleting...",
+      "failed": "Something went wrong on our side. Please try again."
+    },
+    "notFound": {
+      "title": "Event not found",
+      "text": "This event may have been removed or the link is incorrect.",
+      "back": "Back to Events"
     }
   }
 }

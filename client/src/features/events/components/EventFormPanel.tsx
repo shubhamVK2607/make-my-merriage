@@ -1,11 +1,22 @@
-// The "Add event" side panel (Stitch "Events - Add panel" frames, plan events.md 2.3). The fields are checked
-// with the shared `createEventSchema`; the server's answers are handled as in the plan's table:
-// VALIDATION_ERROR puts each message next to its field, LIMIT_REACHED and SERVER_ERROR show a red banner at the
-// top, and everything typed stays. While saving, the fields are read-only and Cancel and close are disabled.
-// In stage B1 the panel only adds; editing (the same panel, sending only the changed fields) comes with B2.
+// The "Add event" and "Edit event" side panel (Stitch "Events - Add panel" frames and "Edit template event",
+// plan events.md 2.3). The fields are checked with the shared `createEventSchema`; the server's answers are
+// handled as in the plan's table: VALIDATION_ERROR puts each message next to its field, LIMIT_REACHED and
+// SERVER_ERROR show a red banner at the top, NOT_FOUND (edit: the event was deleted meanwhile) closes the panel
+// and the page shows "Event not found", and everything typed stays. While saving, the fields are read-only and
+// Cancel and close are disabled.
+// Edit sends only the fields that changed since the panel opened (database document 8), with `null` for an
+// emptied optional field; nothing changed closes the panel without asking the server. A template event shows a
+// "Usually held at" pill at the top (PRD 10).
 import { useId, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { createEventSchema, EVENT, LIMITS, WEDDING } from '@mmm/shared';
+import {
+  createEventSchema,
+  EVENT,
+  LIMITS,
+  MITHILA_TEMPLATE,
+  WEDDING,
+  type Event,
+} from '@mmm/shared';
 import { Link2 } from 'lucide-react';
 import { useForm, type Resolver } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -16,8 +27,10 @@ import { TextAreaField } from '@/components/TextAreaField';
 import { TextField } from '@/components/TextField';
 import { ApiError } from '@/lib/apiFetch';
 import {
+  changedFields,
   EMPTY_EVENT_VALUES,
   EVENT_FIELDS,
+  eventToValues,
   EVENT_VALIDATION_VALUES,
   toEventInput,
   withoutBlanks,
@@ -36,23 +49,35 @@ const resolver: Resolver<EventFormValues> = (values, context, options) =>
   schemaResolver(withoutBlanks(values) as EventFormValues, context, options);
 
 export function EventFormPanel({
+  event,
   open,
   onClose,
   onClosed,
+  onNotFound,
 }: {
+  /** The event to edit. Without it the panel adds a new event. */
+  event?: Event;
   open: boolean;
   onClose: () => void;
   onClosed: () => void;
+  /** Edit only: the event was deleted meanwhile. */
+  onNotFound?: () => void;
 }) {
   const { t } = useTranslation();
   const formId = useId();
   const save = useSaveEvent();
   const busy = save.isPending;
   const [banner, setBanner] = useState<Banner>(null);
+  // The event as it was when the panel opened. The changes are worked out against it, so the 30-second refresh
+  // of the page never makes the panel send a value back that someone else just changed.
+  const [original] = useState(event);
+  const usuallyHeldAt = original?.templateKey
+    ? MITHILA_TEMPLATE.find((entry) => entry.key === original.templateKey)?.usuallyHeldAt
+    : undefined;
 
   const form = useForm<EventFormValues>({
     resolver,
-    defaultValues: EMPTY_EVENT_VALUES,
+    defaultValues: original ? eventToValues(original) : EMPTY_EVENT_VALUES,
   });
   const {
     register,
@@ -70,6 +95,10 @@ export function EventFormPanel({
         return;
       case 'LIMIT_REACHED':
         return setBanner('limit');
+      case 'NOT_FOUND':
+        if (!onNotFound) return setBanner('server');
+        onClose();
+        return onNotFound();
       case 'VALIDATION_ERROR': {
         const issues = Array.isArray(err.details) ? err.details : [];
         const known = issues.filter((issue) => EVENT_FIELDS.includes(issue.field as EventField));
@@ -92,7 +121,14 @@ export function EventFormPanel({
     if (busy) return;
     setBanner(null);
     try {
-      await save.mutateAsync({ input: toEventInput(getValues()) });
+      if (original) {
+        const changes = changedFields(original, getValues());
+        if (Object.keys(changes).length > 0) {
+          await save.mutateAsync({ id: original.id, input: changes });
+        }
+      } else {
+        await save.mutateAsync({ input: toEventInput(getValues()) });
+      }
       onClose();
     } catch (err) {
       showSaveError(err);
@@ -110,7 +146,7 @@ export function EventFormPanel({
   return (
     <SidePanel
       open={open}
-      title={t('events.form.addTitle')}
+      title={t(original ? 'events.form.editTitle' : 'events.form.addTitle')}
       onRequestClose={onClose}
       onClosed={onClosed}
       locked={busy}
@@ -138,6 +174,11 @@ export function EventFormPanel({
         onSubmit={(event) => void onSubmit(event)}
         className="flex flex-col gap-5"
       >
+        {usuallyHeldAt && (
+          <p className="w-fit rounded-full bg-stone-frame px-3 py-1 text-[13px] font-medium text-ink-secondary">
+            {t(`events.form.usuallyHeldAt.${usuallyHeldAt}`)}
+          </p>
+        )}
         {banner && (
           <Alert tone="error">
             {banner === 'limit'

@@ -64,6 +64,23 @@ export function formatTimeRange(start: TimeOnly, end?: TimeOnly): string {
   return end ? `${formatTime(start)} – ${formatTime(end)}` : formatTime(start);
 }
 
+/** Thursday, for `2027-02-25`. */
+export function formatWeekday(date: DateOnly): string {
+  return new Intl.DateTimeFormat('en-GB', { weekday: 'long', timeZone: 'UTC' }).format(
+    dateOnlyToUtc(date),
+  );
+}
+
+/** How long from `start` to `end` on the same day, in whole hours and the minutes left: 10:00 to 13:30 gives 3 and 30. */
+export function durationParts(start: TimeOnly, end: TimeOnly): { hours: number; minutes: number } {
+  const toMinutes = (time: TimeOnly) => {
+    const [hours = 0, minutes = 0] = time.split(':').map(Number);
+    return hours * 60 + minutes;
+  };
+  const total = Math.max(0, toMinutes(end) - toMinutes(start));
+  return { hours: Math.floor(total / 60), minutes: total % 60 };
+}
+
 /** 2 Dec, 9:00 AM in India time, from a UTC date-time. */
 export function formatDateTimeShort(value: DateTime): string {
   const date = new Date(value);
