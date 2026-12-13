@@ -1,6 +1,7 @@
 // A map-style picture drawn with our own SVG (owner's instruction): soft blocks and streets in the stone colours
 // and a burgundy pin. It is only a picture, not a real map, so there is no map service, no external image and no
-// text in it; screen readers skip it. The real embedded map is a planned next step (docs/decisions.md).
+// text in it; screen readers skip it. It is the whole map when the event page has no Google key, and the picture
+// behind the real embedded map (`EmbeddedMap`) while that loads.
 export function MapPicture() {
   return (
     <svg

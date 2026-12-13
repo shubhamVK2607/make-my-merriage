@@ -3,7 +3,7 @@
 // tab. The map is the real Google map (zoom and drag) when the server has a key and the event has a venue name
 // or an address; otherwise, or if the frame cannot load, it is the map-style picture. The button is always there
 // when there is a link. The link follows `venueMapLink`: the saved map link, else a Google Maps search link made from
-// the address, else no button. With no venue at all, a stone panel says "No venue yet".
+// the venue name and address, else no button. With no venue at all, a stone panel says "No venue yet".
 // Hover and keyboard focus inside the card: burgundy border, bigger shadow and a 2 px lift (not with "reduce motion").
 import type { Event } from '@mmm/shared';
 import { ExternalLink, MapPin } from 'lucide-react';

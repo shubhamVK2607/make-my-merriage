@@ -208,14 +208,17 @@ describe('Event detail', () => {
     expect(getAppConfig).toHaveBeenCalledTimes(1);
   });
 
-  it('with a key and a venue name only shows the frame, and still no button without a link', async () => {
+  it('with a key and a venue name only shows the frame and a button that searches the same text', async () => {
     vi.mocked(getAppConfig).mockResolvedValue({ googleMapsEmbedKey: 'FAKE_key-123' });
     getEventMock.mockResolvedValue(makeHaldi({ address: undefined, mapLink: undefined }));
     renderDetail();
 
     const frame = await screen.findByTitle('Map of Courtyard, Boring Road');
     expect(frame.getAttribute('src')).toContain('&q=Courtyard%2C%20Boring%20Road');
-    expect(screen.queryByRole('link', { name: /Open in Google Maps/ })).toBeNull();
+    const link = screen.getByRole('link', { name: /Open in Google Maps/ });
+    expect(link.getAttribute('href')).toBe(
+      'https://www.google.com/maps/search/?api=1&query=Courtyard%2C%20Boring%20Road',
+    );
   });
 
   it('without a key keeps the picture and the button', async () => {
@@ -247,13 +250,15 @@ describe('Event detail', () => {
     expect(screen.queryByTitle(/^Map of/)).toBeNull();
   });
 
-  it('with a venue name only (no address, no link) shows the venue and no button', async () => {
+  it('with a venue name only (no address, no link) shows the venue and the search button', async () => {
     getEventMock.mockResolvedValue(makeHaldi({ address: undefined, mapLink: undefined }));
     renderDetail();
 
     const venue = within(await screen.findByRole('region', { name: 'Venue' }));
     expect(venue.getByText('Courtyard, Boring Road')).toBeTruthy();
-    expect(screen.queryByRole('link', { name: /Open in Google Maps/ })).toBeNull();
+    expect(screen.getByRole('link', { name: /Open in Google Maps/ }).getAttribute('href')).toBe(
+      'https://www.google.com/maps/search/?api=1&query=Courtyard%2C%20Boring%20Road',
+    );
   });
 
   it('with no venue at all shows "No venue yet" and no button; chips drop the duration and dress code', async () => {

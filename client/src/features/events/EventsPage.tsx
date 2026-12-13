@@ -37,7 +37,7 @@ export function EventsPage() {
   const [templateNote, setTemplateNote] = useState<TemplateNote>(null);
   const [duplicateNote, setDuplicateNote] = useState<DuplicateNote>(null);
   const [deleting, setDeleting] = useState<DeleteState>(null);
-  /** Read out by screen readers after the template added events ("11 events added"). */
+  /** Read out by screen readers after the template added events ("5 events added"). */
   const [announcement, setAnnouncement] = useState('');
 
   const list = events.data;

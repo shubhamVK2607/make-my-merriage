@@ -247,6 +247,51 @@ describe('Events list', () => {
     expect(cardOf('Dinner').queryByText('Done')).toBeNull();
   });
 
+  it('the venue line shows the name, else the address, else "Map link added", else "No venue yet"', async () => {
+    listMock.mockResolvedValue([
+      makeEvent({
+        id: 'a',
+        name: 'Name only',
+        date: '2027-03-01',
+        startTime: '10:00',
+        venueName: 'Maurya Hotel',
+      }),
+      makeEvent({
+        id: 'b',
+        name: 'Both',
+        date: '2027-03-02',
+        startTime: '10:00',
+        venueName: 'Maurya Hotel',
+        address: 'Fraser Road, Patna',
+      }),
+      makeEvent({
+        id: 'c',
+        name: 'Address only',
+        date: '2027-03-03',
+        startTime: '10:00',
+        address: 'Fraser Road, Patna',
+      }),
+      makeEvent({
+        id: 'd',
+        name: 'Link only',
+        date: '2027-03-04',
+        startTime: '10:00',
+        mapLink: 'https://maps.app.goo.gl/x',
+      }),
+      makeEvent({ id: 'e', name: 'Nothing', date: '2027-03-05', startTime: '10:00' }),
+    ]);
+    renderEvents();
+
+    await screen.findByRole('heading', { name: 'Name only' });
+    expect(cardOf('Name only').getByText('Maurya Hotel')).toBeTruthy();
+    expect(cardOf('Both').getByText('Maurya Hotel')).toBeTruthy();
+    expect(cardOf('Address only').getByText('Fraser Road, Patna')).toBeTruthy();
+    expect(cardOf('Address only').queryByText('No venue yet')).toBeNull();
+    expect(cardOf('Link only').getByText('Map link added')).toBeTruthy();
+    expect(cardOf('Link only').queryByText('No venue yet')).toBeNull();
+    expect(cardOf('Nothing').getByText('No venue yet')).toBeTruthy();
+  });
+
   it('the journey strip has a dot for each date, the gaps, the days to go and the events needing details', async () => {
     listMock.mockResolvedValue(sampleEvents());
     renderEvents();

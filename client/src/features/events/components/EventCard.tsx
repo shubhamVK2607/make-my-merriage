@@ -21,6 +21,7 @@ import {
 } from '@/lib/format';
 import { eventCardId, isPastDate, schedulePreview } from '../journey';
 import { focusRing } from '../styles';
+import { hasVenue } from '../venueLink';
 
 const cardClass = [
   'group relative flex flex-1 flex-col rounded-xl border border-card-border bg-white shadow-sm',
@@ -60,6 +61,11 @@ export function EventCard({
   const { day, month } = formatDateBlock(event.date);
   const daysLeft = daysFromToday(event.date);
   const { shown, more } = schedulePreview(event.schedule);
+  // The venue name, else the address; "No venue yet" only when there is no name, address or map link (`hasVenue`).
+  const venueLine =
+    event.venueName ||
+    event.address ||
+    (hasVenue(event) ? t('events.card.mapLinkOnly') : t('events.list.noVenue'));
 
   return (
     <article
@@ -133,7 +139,7 @@ export function EventCard({
           </p>
           <p className="flex min-w-0 items-center gap-2">
             <MapPin aria-hidden="true" className="size-4 shrink-0 text-teal" strokeWidth={1.75} />
-            <span className="truncate">{event.venueName ?? t('events.list.noVenue')}</span>
+            <span className="truncate">{venueLine}</span>
           </p>
           {event.needsDetails && (
             <p className="flex items-center gap-2">

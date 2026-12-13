@@ -1,4 +1,4 @@
-// The "Open in Google Maps" link rules: the saved link wins, then a search link made from the address, then nothing.
+// The "Open in Google Maps" link rules: the saved link wins, then a search link made from the venue name and address, then nothing.
 import { describe, expect, it } from 'vitest';
 import { hasVenue, venueMapLink } from './venueLink';
 
@@ -27,9 +27,14 @@ describe('venueMapLink', () => {
     );
   });
 
-  it('gives nothing without a saved link and without an address', () => {
+  it('uses the venue name alone when there is no address and no saved link', () => {
+    expect(venueMapLink({ venueName: 'Maurya Hotel' })).toBe(
+      'https://www.google.com/maps/search/?api=1&query=Maurya%20Hotel',
+    );
+  });
+
+  it('gives nothing without a saved link, a venue name and an address', () => {
     expect(venueMapLink({})).toBeNull();
-    expect(venueMapLink({ venueName: 'Maurya Hotel' })).toBeNull();
   });
 
   it('ignores a saved link that is not a web address and falls back to the address', () => {

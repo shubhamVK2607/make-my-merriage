@@ -141,12 +141,6 @@ export const SIZES = {
   requestBodyMax: '1mb',
 } as const;
 
-/** Waiting times of the screens, in milliseconds. */
-export const TIMING = {
-  /** The event page's Google map: if the frame has not loaded this long after it came into view, the picture stays. */
-  mapFrameLoadMs: 10_000,
-} as const;
-
 // ---------- Times and validity ----------
 
 export const TIME_ZONE = 'Asia/Kolkata';
