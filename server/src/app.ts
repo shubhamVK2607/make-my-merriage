@@ -11,6 +11,7 @@ import { createSessionMiddleware } from './config/session.js';
 import { logger } from './lib/logger.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { notFound } from './middleware/notFound.js';
+import { requireAuth } from './middleware/requireAuth.js';
 import { originCheck } from './middleware/originCheck.js';
 import { createRateLimiters } from './middleware/rateLimit.js';
 import { requestLogger } from './middleware/requestLogger.js';
@@ -18,6 +19,7 @@ import { securityHeaders } from './middleware/securityHeaders.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
 import { createEventsRouter } from './modules/events/events.routes.js';
 import { createWeddingsRouter } from './modules/weddings/weddings.routes.js';
+import { createConfigHandler } from './system/config.js';
 import { health } from './system/health.js';
 
 const clientDist = fileURLToPath(new URL('../../client/dist', import.meta.url));
@@ -44,6 +46,8 @@ export function createApp(): Express {
   api.use(originCheck());
   // Sessions are only for /api. Static files and /health never touch them.
   api.use(createSessionMiddleware());
+  // Settings the browser needs (not in the API document, see docs/decisions.md). Logged-in users only.
+  api.get('/config', requireAuth, createConfigHandler(env.GOOGLE_MAPS_EMBED_KEY));
   // Module routes are mounted here as each feature is built.
   api.use('/auth', createAuthRouter(limiters));
   api.use('/wedding', createWeddingsRouter());

@@ -180,7 +180,7 @@ async function readEventsByIds(
 
 /**
  * GET /api/events. Date, then start time, then the order they were added (the `_id` grows with time), so the
- * 11 template events keep the template's order on the same day and time.
+ * 5 template events keep the template's order on the same day and time.
  */
 export async function listEvents(weddingId: string): Promise<EventAnswer[]> {
   const events = (await Event.find({ weddingId: new Types.ObjectId(weddingId) })

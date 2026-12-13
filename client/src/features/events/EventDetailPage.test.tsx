@@ -7,6 +7,7 @@ import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getMe } from '@/features/auth/api';
+import { getAppConfig } from '@/features/config/api';
 import { getDashboard } from '@/features/dashboard/api';
 import {
   deleteEvent,
@@ -22,6 +23,7 @@ import { routes } from '@/routes/router';
 import { setReducedMotion } from '@/test/browserStandIns';
 
 vi.mock('@/features/auth/api', () => ({ getMe: vi.fn(), logout: vi.fn() }));
+vi.mock('@/features/config/api', () => ({ getAppConfig: vi.fn() }));
 vi.mock('@/features/dashboard/api', () => ({ getDashboard: vi.fn() }));
 vi.mock('@/features/wedding/api', () => ({
   checkSlug: vi.fn(),
@@ -125,6 +127,8 @@ beforeEach(() => {
   setReducedMotion(true);
   vi.mocked(getMe).mockReset().mockResolvedValue(me);
   vi.mocked(getWedding).mockReset().mockResolvedValue(wedding);
+  // No Google Maps key unless a test gives one: the Venue card shows its picture.
+  vi.mocked(getAppConfig).mockReset().mockResolvedValue({ googleMapsEmbedKey: null });
   vi.mocked(getDashboard).mockImplementation(() => new Promise(() => undefined));
   vi.mocked(listEvents).mockReset().mockResolvedValue([]);
   getEventMock.mockReset().mockResolvedValue(makeHaldi());
@@ -135,25 +139,22 @@ beforeEach(() => {
 });
 
 describe('Event detail', () => {
-  it('shows the hero, the info cards and the schedule in time order', async () => {
+  it('shows the header card, the chips, the schedule in time order and the Venue card', async () => {
     renderDetail();
 
     expect(await screen.findByRole('heading', { name: 'Haldi', level: 1 })).toBeTruthy();
     expect(
       screen.getByText('Morning turmeric ceremony with close family, followed by lunch.'),
     ).toBeTruthy();
-    const cards = within(screen.getByLabelText('Date, time and place'));
-    expect(cards.getByText('25 February 2027')).toBeTruthy();
-    expect(cards.getByText('Thursday')).toBeTruthy();
-    expect(cards.getByText('10:00 AM – 1:00 PM')).toBeTruthy();
-    expect(cards.getByText('3 hours')).toBeTruthy();
-    expect(cards.getByText('Courtyard, Boring Road')).toBeTruthy();
-    expect(cards.getByText('Boring Road, Patna, Bihar 800001')).toBeTruthy();
-    expect(cards.getByText('Yellows & pastels')).toBeTruthy();
-    const map = screen.getByRole('link', { name: /Open map/ });
-    expect(map.getAttribute('href')).toBe('https://maps.app.goo.gl/x');
-    expect(map.getAttribute('target')).toBe('_blank');
-    expect(map.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(screen.getByRole('button', { name: 'Edit' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Delete' })).toBeTruthy();
+
+    // Chips: date with the weekday, time with how long, dress code.
+    const chips = within(screen.getByRole('list', { name: 'Date, time and dress code' }));
+    expect(chips.getByText('Thursday, 25 February 2027')).toBeTruthy();
+    expect(chips.getByText('10:00 AM – 1:00 PM · 3 hours')).toBeTruthy();
+    expect(chips.getByText('Dress code: Yellows & pastels')).toBeTruthy();
+    expect(chips.queryByText('Needs date and venue')).toBeNull();
 
     expect(screen.getByText('3 items')).toBeTruthy();
     const rows = within(screen.getByRole('list', { name: 'Schedule items' })).getAllByRole(
@@ -164,9 +165,98 @@ describe('Event detail', () => {
       expect.stringContaining('10:30 AMHaldi ceremony begins'),
       expect.stringContaining('12:30 PMLunch'),
     ]);
+
+    const venue = within(screen.getByRole('region', { name: 'Venue' }));
+    expect(venue.getByText('Courtyard, Boring Road')).toBeTruthy();
+    expect(venue.getByText('Boring Road, Patna, Bihar 800001')).toBeTruthy();
   });
 
-  it('shows "No venue yet", no map link and no duration when those are missing', async () => {
+  it('Open in Google Maps uses the saved map link and opens a new tab safely', async () => {
+    renderDetail();
+
+    const link = await screen.findByRole('link', { name: /Open in Google Maps/ });
+    expect(link.getAttribute('href')).toBe('https://maps.app.goo.gl/x');
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+  });
+
+  it('with an address but no saved link, Open in Google Maps is the Google Maps search link', async () => {
+    getEventMock.mockResolvedValue(makeHaldi({ mapLink: undefined }));
+    renderDetail();
+
+    const link = await screen.findByRole('link', { name: /Open in Google Maps/ });
+    expect(link.getAttribute('href')).toBe(
+      'https://www.google.com/maps/search/?api=1&query=Courtyard%2C%20Boring%20Road%2C%20Boring%20Road%2C%20Patna%2C%20Bihar%20800001',
+    );
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+  });
+
+  it('with a key and an address shows the Google map frame, and the button stays', async () => {
+    vi.mocked(getAppConfig).mockResolvedValue({ googleMapsEmbedKey: 'FAKE_key-123' });
+    renderDetail();
+
+    const frame = await screen.findByTitle(
+      'Map of Courtyard, Boring Road, Boring Road, Patna, Bihar 800001',
+    );
+    expect(frame.getAttribute('src')).toBe(
+      'https://www.google.com/maps/embed/v1/place?key=FAKE_key-123&q=Courtyard%2C%20Boring%20Road%2C%20Boring%20Road%2C%20Patna%2C%20Bihar%20800001',
+    );
+    expect(frame.getAttribute('loading')).toBe('lazy');
+    expect(screen.getByRole('link', { name: /Open in Google Maps/ })).toBeTruthy();
+    // The config is asked once.
+    expect(getAppConfig).toHaveBeenCalledTimes(1);
+  });
+
+  it('with a key and a venue name only shows the frame, and still no button without a link', async () => {
+    vi.mocked(getAppConfig).mockResolvedValue({ googleMapsEmbedKey: 'FAKE_key-123' });
+    getEventMock.mockResolvedValue(makeHaldi({ address: undefined, mapLink: undefined }));
+    renderDetail();
+
+    const frame = await screen.findByTitle('Map of Courtyard, Boring Road');
+    expect(frame.getAttribute('src')).toContain('&q=Courtyard%2C%20Boring%20Road');
+    expect(screen.queryByRole('link', { name: /Open in Google Maps/ })).toBeNull();
+  });
+
+  it('without a key keeps the picture and the button', async () => {
+    renderDetail();
+
+    expect(await screen.findByRole('link', { name: /Open in Google Maps/ })).toBeTruthy();
+    expect(screen.queryByTitle(/^Map of/)).toBeNull();
+    expect(within(screen.getByRole('region', { name: 'Venue' })).queryByTitle(/./)).toBeNull();
+  });
+
+  it('when the config cannot be read keeps the picture and the button', async () => {
+    vi.mocked(getAppConfig).mockRejectedValue(
+      new ApiError(500, { code: 'SERVER_ERROR', message: 'Boom' }),
+    );
+    renderDetail();
+
+    expect(await screen.findByRole('link', { name: /Open in Google Maps/ })).toBeTruthy();
+    expect(screen.queryByTitle(/^Map of/)).toBeNull();
+  });
+
+  it('with a key but no venue name and no address shows no frame, only "No venue yet"', async () => {
+    vi.mocked(getAppConfig).mockResolvedValue({ googleMapsEmbedKey: 'FAKE_key-123' });
+    getEventMock.mockResolvedValue(
+      makeHaldi({ venueName: undefined, address: undefined, mapLink: undefined }),
+    );
+    renderDetail();
+
+    expect(await screen.findByText('No venue yet')).toBeTruthy();
+    expect(screen.queryByTitle(/^Map of/)).toBeNull();
+  });
+
+  it('with a venue name only (no address, no link) shows the venue and no button', async () => {
+    getEventMock.mockResolvedValue(makeHaldi({ address: undefined, mapLink: undefined }));
+    renderDetail();
+
+    const venue = within(await screen.findByRole('region', { name: 'Venue' }));
+    expect(venue.getByText('Courtyard, Boring Road')).toBeTruthy();
+    expect(screen.queryByRole('link', { name: /Open in Google Maps/ })).toBeNull();
+  });
+
+  it('with no venue at all shows "No venue yet" and no button; chips drop the duration and dress code', async () => {
     getEventMock.mockResolvedValue(
       makeHaldi({
         endTime: undefined,
@@ -180,13 +270,26 @@ describe('Event detail', () => {
     );
     renderDetail();
 
-    expect(await screen.findByText('No venue yet')).toBeTruthy();
-    expect(screen.getByText('Needs date and venue')).toBeTruthy();
-    expect(screen.getByText('10:00 AM')).toBeTruthy();
-    expect(screen.queryByText(/hours?$/)).toBeNull();
-    expect(screen.queryByRole('link', { name: /Open map/ })).toBeNull();
-    expect(screen.queryByText('Dress code')).toBeNull();
+    const venue = within(await screen.findByRole('region', { name: 'Venue' }));
+    expect(venue.getByText('No venue yet')).toBeTruthy();
+    expect(screen.queryByRole('link', { name: /Open in Google Maps/ })).toBeNull();
+
+    const chips = within(screen.getByRole('list', { name: 'Date, time and dress code' }));
+    expect(chips.getByText('Needs date and venue')).toBeTruthy();
+    expect(chips.getByText('10:00 AM')).toBeTruthy();
+    expect(chips.queryByText(/hours?$/)).toBeNull();
+    expect(chips.queryByText(/Dress code/)).toBeNull();
     expect(screen.getByRole('heading', { name: 'No schedule items yet' })).toBeTruthy();
+  });
+
+  it('the header has no gradient hero and the info cards are gone', async () => {
+    renderDetail();
+    await screen.findByRole('heading', { name: 'Haldi', level: 1 });
+    expect(screen.queryByLabelText('Date, time and place')).toBeNull();
+    // The name sits on a white card, not on the burgundy gradient.
+    const card = screen.getByRole('heading', { name: 'Haldi', level: 1 }).closest('section');
+    expect(card?.className).toContain('bg-white');
+    expect(card?.className).not.toContain('from-burgundy');
   });
 
   it('adding an item sends the whole list in time order', async () => {

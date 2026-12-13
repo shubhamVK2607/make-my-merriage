@@ -12,10 +12,13 @@ export function DeleteEventDialog({
   event,
   open,
   onRequestClose,
+  onDeleted,
 }: {
   event: Event;
   open: boolean;
   onRequestClose: () => void;
+  /** Called after the server deleted the event. The list uses it to close the dialog; the detail page moves away instead. */
+  onDeleted?: () => void;
 }) {
   const { t } = useTranslation();
   const remove = useDeleteEvent();
@@ -26,6 +29,7 @@ export function DeleteEventDialog({
     setFailed(false);
     try {
       await remove.mutateAsync(event.id);
+      onDeleted?.();
     } catch (err) {
       // Logged out: the login guard takes over.
       if (!(err instanceof ApiError && err.code === 'NOT_LOGGED_IN')) setFailed(true);

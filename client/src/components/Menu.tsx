@@ -1,23 +1,36 @@
-// A small drop-down menu of links (used by the dashboard's "+ Add" button).
-// The button has aria-expanded. Escape, Tab and a click outside close it. The arrow keys, Home and End move between
+// A small drop-down menu of links and actions (the dashboard's "+ Add" button, the "..." button on an event card).
+// An item is either a link (`to`) or an action (`onSelect`, a button). The button has aria-expanded. Escape, Tab and a click outside close it. The arrow keys, Home and End move between
 // items. Choosing an item closes it and gives focus back to the button. No package needed.
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 
-export interface MenuItem {
-  to: string;
+interface MenuItemBase {
   label: string;
   icon?: ReactNode;
+  /** Red text, for an action that removes something. */
+  tone?: 'danger';
 }
+
+export type MenuItem = MenuItemBase &
+  ({ to: string; onSelect?: never } | { onSelect: () => void; to?: never });
 
 interface MenuProps {
   /** What the button shows (text and icons). */
   trigger: ReactNode;
   items: MenuItem[];
   buttonClassName?: string;
+  /** The button's name for screen readers, when `trigger` is only an icon. */
+  buttonLabel?: string;
 }
 
-export function Menu({ trigger, items, buttonClassName }: MenuProps) {
+const itemClass =
+  'flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-sm font-medium transition-colors focus-visible:outline-none';
+const toneClass = {
+  normal: 'text-ink hover:bg-stone focus-visible:bg-stone',
+  danger: 'text-error-dark hover:bg-error-soft focus-visible:bg-error-soft',
+} as const;
+
+export function Menu({ trigger, items, buttonClassName, buttonLabel }: MenuProps) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -74,6 +87,7 @@ export function Menu({ trigger, items, buttonClassName }: MenuProps) {
         ref={buttonRef}
         type="button"
         aria-haspopup="menu"
+        aria-label={buttonLabel}
         aria-expanded={open}
         aria-controls={open ? listId : undefined}
         onClick={() => setOpen((value) => !value)}
@@ -88,22 +102,36 @@ export function Menu({ trigger, items, buttonClassName }: MenuProps) {
           onKeyDown={onListKeyDown}
           className="absolute right-0 z-30 mt-2 w-48 rounded-xl border border-card-border bg-white py-1.5 shadow-lg"
         >
-          {items.map((item) => (
-            <li key={item.to + item.label} role="none">
-              <Link
-                to={item.to}
-                role="menuitem"
-                onClick={() => {
-                  setOpen(false);
-                  buttonRef.current?.focus();
-                }}
-                className="flex items-center gap-2.5 px-3.5 py-2 text-sm font-medium text-ink transition-colors hover:bg-stone focus-visible:bg-stone focus-visible:outline-none"
-              >
-                {item.icon}
-                <span>{item.label}</span>
-              </Link>
-            </li>
-          ))}
+          {items.map((item) => {
+            const className = `${itemClass} ${toneClass[item.tone ?? 'normal']}`;
+            function choose() {
+              setOpen(false);
+              buttonRef.current?.focus();
+            }
+            return (
+              <li key={item.label} role="none">
+                {item.to !== undefined ? (
+                  <Link to={item.to} role="menuitem" onClick={choose} className={className}>
+                    {item.icon}
+                    <span>{item.label}</span>
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      choose();
+                      item.onSelect();
+                    }}
+                    className={`${className} cursor-pointer`}
+                  >
+                    {item.icon}
+                    <span>{item.label}</span>
+                  </button>
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>

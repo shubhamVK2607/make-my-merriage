@@ -141,6 +141,12 @@ export const SIZES = {
   requestBodyMax: '1mb',
 } as const;
 
+/** Waiting times of the screens, in milliseconds. */
+export const TIMING = {
+  /** The event page's Google map: if the frame has not loaded this long after it came into view, the picture stays. */
+  mapFrameLoadMs: 10_000,
+} as const;
+
 // ---------- Times and validity ----------
 
 export const TIME_ZONE = 'Asia/Kolkata';
@@ -259,6 +265,8 @@ export const EVENT = {
   dressCodeMaxLength: 100,
   scheduleTitleMaxLength: 80,
   scheduleNoteMaxLength: 200,
+  /** Schedule items shown on an event card in the list; the rest is "+N more". */
+  schedulePreviewCount: 3,
 } as const;
 
 /** Added to the name of a duplicated event: "Haldi (copy)" (API document 8). A stored value, like "General". */

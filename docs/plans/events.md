@@ -3,6 +3,8 @@
 > **Status: approved on 3 December 2026.** Answers 1 to 11: yes, as recommended. Owner's changes (draft 2): `DELETE` answers 204
 > for a missing event **and** for another wedding's event, and deletes nothing; a template run twice at the same moment retries and
 > skips; Stage B is split into **B1** and **B2**; Stage B adds hover lift, a sliding panel and visible focus outlines.
+> **Final design, 13 December 2026:** the events list has no couple banner (replaces question 8), and the detail page has a white header card with chips, then the Schedule and Venue cards side by side (replaces the hero and info cards in 2.4); see `decisions.md`, "Events, final design". Sections 2.2 and 2.4 below keep the earlier wording.
+> **Grid and template, 13 December 2026:** the events list is a grid of cards with a journey strip, an Add card and a card menu (replaces the timeline in 2.2), and the Mithila template has 5 combined events instead of 11 (replaces PRD 10 for the template; the "11" in this plan now means 5); see `decisions.md`, "Events, grid of cards".
 > Built in three steps: **Stage A** is the backend (shared and server, with their tests). **Stage B1** (events list, add and edit
 > panel, template) and **Stage B2** (detail page, schedule, delete, duplicate, dashboard) are the screens; each starts only after the
 > owner says "go".

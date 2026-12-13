@@ -1,5 +1,6 @@
 // Security headers from helmet (architecture document 14.1). The content security policy allows only
-// our own scripts, styles, fonts and images. YouTube and photo storage addresses are added with their features.
+// our own scripts, styles, fonts and images, and frames only from https://www.google.com (the Google Maps Embed
+// map on the event page). YouTube and photo storage addresses are added with their features.
 import helmet from 'helmet';
 import type { Env } from '../config/env.js';
 
@@ -16,7 +17,7 @@ export function securityHeaders(nodeEnv: Env['NODE_ENV'], baseUrl: string) {
         fontSrc: ["'self'"],
         connectSrc: ["'self'"],
         objectSrc: ["'none'"],
-        frameSrc: ["'none'"],
+        frameSrc: ['https://www.google.com'],
         frameAncestors: ["'none'"],
         baseUri: ["'self'"],
         formAction: ["'self'"],

@@ -25,7 +25,13 @@ const scheduleItemSchema = new Schema(
 const eventSchema = new Schema(
   {
     weddingId: { type: Schema.Types.ObjectId, required: true },
-    name: { type: String, required: true, trim: true, minlength: 1, maxlength: EVENT.nameMaxLength },
+    name: {
+      type: String,
+      required: true,
+      trim: true,
+      minlength: 1,
+      maxlength: EVENT.nameMaxLength,
+    },
     // Date only, `YYYY-MM-DD`. Times are `HH:mm`, 24-hour.
     date: { type: String, required: true, match: DATE_ONLY_PATTERN },
     startTime: { type: String, required: true, match: TIME_PATTERN },
@@ -37,7 +43,7 @@ const eventSchema = new Schema(
     dressCode: optionalText(EVENT.dressCodeMaxLength),
     // True for template events until the user saves a date, time or venue.
     needsDetails: { type: Boolean, required: true, default: false },
-    // For template events, for example `mithila.haldi`. Stops the same template event being added twice.
+    // For template events, for example `mithila.v2.haldiMehndi`. Stops the same template event being added twice.
     templateKey: { type: String, trim: true },
     schedule: {
       type: [scheduleItemSchema],

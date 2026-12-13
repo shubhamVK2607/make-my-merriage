@@ -1048,10 +1048,6 @@
     }
   },
   "events": {
-    "banner": {
-      "couple": "{{bride}} & {{groom}}",
-      "dateCity": "{{date}} · {{city}}"
-    },
     "header": {
       "title": "Events",
       "subtitle": "Every ceremony, in date order.",
@@ -1062,6 +1058,34 @@
       "label": "Events by date",
       "noVenue": "No venue yet",
       "needsDetails": "Needs date and venue"
+    },
+    "card": {
+      "menuLabel": "Actions for {{name}}",
+      "edit": "Edit",
+      "duplicate": "Duplicate",
+      "delete": "Delete",
+      "today": "Today",
+      "inDays_one": "in {{count}} day",
+      "inDays_other": "in {{count}} days",
+      "done": "Done",
+      "needsDetails": "Needs details",
+      "schedulePreview": "Schedule",
+      "noSchedule": "No schedule yet",
+      "moreItems": "+{{count}} more",
+      "scheduleCount_one": "{{count}} schedule item",
+      "scheduleCount_other": "{{count}} schedule items",
+      "add": "Add event"
+    },
+    "journey": {
+      "label": "Event dates",
+      "daysToGo_one": "{{count}} day to go",
+      "daysToGo_other": "{{count}} days to go",
+      "today": "The next event is today",
+      "needDetails_one": "{{count}} needs details",
+      "needDetails_other": "{{count}} need details",
+      "gap_one": "{{count}} day",
+      "gap_other": "{{count}} days",
+      "goTo": "Go to the event on {{date}}"
     },
     "state": {
       "loading": "Loading events",
@@ -1121,12 +1145,13 @@
       "delete": "Delete",
       "duplicateLimit": "You can add up to {{limit}} events. Remove an event to duplicate this one.",
       "duplicateFailed": "Something went wrong on our side. Please try again.",
-      "detailsLabel": "Date, time and place",
-      "date": "Date",
-      "time": "Time",
+      "chipsLabel": "Date, time and dress code",
+      "dateChip": "{{weekday}}, {{date}}",
+      "timeChip": "{{time}} · {{duration}}",
+      "dressCodeChip": "Dress code: {{value}}",
       "venue": "Venue",
-      "dressCode": "Dress code",
-      "openMap": "Open map",
+      "openMap": "Open in Google Maps",
+      "mapTitle": "Map of {{place}}",
       "newTab": "(opens in a new tab)",
       "durationHours_one": "{{count}} hour",
       "durationHours_other": "{{count}} hours",

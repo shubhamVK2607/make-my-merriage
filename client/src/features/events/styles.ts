@@ -27,12 +27,16 @@ export const smallPrimaryButton = `${small} ${burgundy} disabled:opacity-50`;
 export const smallBusyPrimaryButton = `${small} ${burgundy} opacity-75`;
 export const smallSecondaryButton = `${small} ${white} disabled:opacity-50`;
 
-/**
- * White buttons on the burgundy hero ("Edit", "Duplicate", "Delete"), 40 px tall. The keyboard outline is white
- * there, so it shows on the dark background (plan 2.7). Add the text colour.
- */
-export const heroButton =
-  'inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-[10px] bg-white px-4 text-sm font-medium shadow-sm transition-colors enabled:cursor-pointer enabled:hover:bg-stone-frame disabled:cursor-not-allowed disabled:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
+const header = `inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-[10px] border border-card-border bg-white px-4 text-sm font-medium shadow-sm transition-colors enabled:cursor-pointer disabled:cursor-not-allowed disabled:opacity-75 ${focusRing}`;
+
+/** Edit and Duplicate in the event's header card: white, light border, burgundy text, 40 px tall. */
+export const headerButton = `${header} text-burgundy enabled:hover:border-burgundy enabled:hover:bg-stone-frame`;
+
+/** Delete in the event's header card: the same, with red text. */
+export const headerDangerButton = `${header} text-error-dark enabled:hover:border-error-dark enabled:hover:bg-error-soft`;
+
+/** A full-width link that looks like an outlined button ("Open in Google Maps"). */
+export const outlineLinkButton = `flex h-11 w-full items-center justify-center gap-2 rounded-[10px] border border-burgundy bg-white px-4 text-sm font-medium text-burgundy transition-colors hover:bg-stone-frame ${focusRing}`;
 
 /** A small square icon button ("Edit item", "Delete item"). Add the hover text colour. */
 export const iconButton = `flex size-9 shrink-0 items-center justify-center rounded-lg text-ink-secondary transition-colors enabled:cursor-pointer enabled:hover:bg-stone disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`;

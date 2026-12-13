@@ -4,7 +4,7 @@ import { CalendarDays, ChevronDown, Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Menu, type MenuItem } from '@/components/Menu';
-import { daysFromToday, formatLongDate } from '@/lib/format';
+import { daysFromToday, firstWord, formatLongDate } from '@/lib/format';
 import { whenText } from '../whenText';
 import { CountUp } from './ui/CountUp';
 
@@ -108,7 +108,10 @@ export function DashboardHeader({
           {t('dashboard.header.greeting', { name: firstName })}
         </p>
         <h1 className="mt-1 font-display text-4xl font-semibold text-ink desktop:text-5xl">
-          {t('dashboard.header.couple', { bride: wedding.brideName, groom: wedding.groomName })}
+          {t('dashboard.header.couple', {
+            bride: firstWord(wedding.brideName),
+            groom: firstWord(wedding.groomName),
+          })}
         </h1>
         <p className="mt-2 text-sm text-ink-secondary">
           {t('dashboard.header.dateCity', {

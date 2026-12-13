@@ -18,8 +18,7 @@ type Owner = Awaited<ReturnType<typeof withWedding>>;
 const addEvent = (owner: Owner, body: object = haldi) => owner.post('/api/events', body);
 
 /** Event albums of a wedding (not the General one). */
-const eventAlbums = (weddingId: string) =>
-  Album.find({ weddingId, isGeneral: false }).lean();
+const eventAlbums = (weddingId: string) => Album.find({ weddingId, isGeneral: false }).lean();
 
 beforeAll(async () => {
   await connectDb();
@@ -121,7 +120,7 @@ describe('PATCH /api/events/:id and PUT /api/events/:id/schedule', () => {
   it('changes only what is sent, clears with null, renames the album and clears needsDetails', async () => {
     const owner = await withWedding();
     await owner.post('/api/events/template/mithila');
-    const haldiEvent = await Event.findOne({ templateKey: 'mithila.haldi' }).lean();
+    const haldiEvent = await Event.findOne({ templateKey: 'mithila.v2.haldiMehndi' }).lean();
     const id = haldiEvent?._id.toString() ?? '';
 
     const renamed = await owner.patch(`/api/events/${id}`, { name: 'Haldi Ceremony' });
@@ -136,7 +135,9 @@ describe('PATCH /api/events/:id and PUT /api/events/:id/schedule', () => {
     expect(cleared.status).toBe(200);
     expect(cleared.body.venueName).toBeUndefined();
     expect(cleared.body.name).toBe('Haldi Ceremony');
-    expect(cleared.body.description).toBe('Turmeric ceremony before the wedding');
+    expect(cleared.body.description).toBe(
+      'Turmeric ceremony and henna application before the wedding',
+    );
   });
 
   it('checks the end time against the stored start time', async () => {
@@ -157,7 +158,9 @@ describe('PATCH /api/events/:id and PUT /api/events/:id/schedule', () => {
 
     // This PATCH reads the event (10:00, no end); right after, another edit moves the start to 12:00.
     const realFindOne = Event.findOne.bind(Event);
-    vi.spyOn(Event, 'findOne').mockImplementationOnce(((...args: Parameters<typeof realFindOne>) => {
+    vi.spyOn(Event, 'findOne').mockImplementationOnce(((
+      ...args: Parameters<typeof realFindOne>
+    ) => {
       const query = realFindOne(...args);
       const racing = {
         session: (session: mongoose.ClientSession | null) => {
@@ -227,34 +230,34 @@ describe('DELETE /api/events/:id', () => {
 });
 
 describe('POST /api/events/template/mithila', () => {
-  it('adds the 11 events with albums once, and skips them the second time', async () => {
+  it('adds the 5 events with albums once, and skips them the second time', async () => {
     const owner = await withWedding();
     const first = await owner.post('/api/events/template/mithila');
     expect(first.status).toBe(201);
     expect(first.body.skipped).toEqual([]);
-    expect(first.body.created).toHaveLength(11);
+    expect(first.body.created).toHaveLength(5);
     expect(first.body.created[0]).toMatchObject({
-      name: 'Sagun',
+      name: 'Sagun and Tilak',
       date: '2027-02-27',
       startTime: '10:00',
       needsDetails: true,
-      templateKey: 'mithila.sagun',
+      templateKey: 'mithila.v2.sagunTilak',
     });
-    expect(await eventAlbums(owner.weddingId)).toHaveLength(11);
+    expect(await eventAlbums(owner.weddingId)).toHaveLength(5);
 
     // Same date and time: the list keeps the template's order.
     const list = await owner.get('/api/events');
     expect(list.body.items.map((event: { name: string }) => event.name).slice(0, 3)).toEqual([
-      'Sagun',
-      'Tilak',
-      'Haldi',
+      'Sagun and Tilak',
+      'Matkor',
+      'Haldi and Mehndi',
     ]);
 
     const second = await owner.post('/api/events/template/mithila');
     expect(second.status).toBe(201);
     expect(second.body.created).toEqual([]);
-    expect(second.body.skipped).toHaveLength(11);
-    expect(await Event.countDocuments({})).toBe(11);
+    expect(second.body.skipped).toHaveLength(5);
+    expect(await Event.countDocuments({})).toBe(5);
   });
 
   it('adds each event once when two runs start at the same moment', async () => {
@@ -265,21 +268,21 @@ describe('POST /api/events/template/mithila', () => {
     ]);
     expect(both.map((res) => res.status)).toEqual([201, 201]);
     const createdTotal = both.reduce((sum, res) => sum + res.body.created.length, 0);
-    expect(createdTotal).toBe(11);
-    expect(await Event.countDocuments({})).toBe(11);
-    expect(await eventAlbums(owner.weddingId)).toHaveLength(11);
+    expect(createdTotal).toBe(5);
+    expect(await Event.countDocuments({})).toBe(5);
+    expect(await eventAlbums(owner.weddingId)).toHaveLength(5);
   });
 
   it('retries after a duplicate key error and skips the event that now exists', async () => {
     const owner = await withWedding();
-    // Another run saved Haldi a moment ago, but this run's first look did not see it yet.
+    // Another run saved Haldi and Mehndi a moment ago, but this run's first look did not see it yet.
     await Event.create({
       weddingId: owner.weddingId,
-      name: 'Haldi',
+      name: 'Haldi and Mehndi',
       date: '2027-02-27',
       startTime: '10:00',
       needsDetails: true,
-      templateKey: 'mithila.haldi',
+      templateKey: 'mithila.v2.haldiMehndi',
       createdBy: owner.weddingId,
       updatedBy: owner.weddingId,
     });
@@ -291,18 +294,38 @@ describe('POST /api/events/template/mithila', () => {
     expect(res.status).toBe(201);
     expect(insertSpy).toHaveBeenCalledTimes(2);
     expect(findSpy).toHaveBeenCalled();
-    expect(res.body.created).toHaveLength(10);
-    expect(res.body.skipped).toEqual(['mithila.haldi']);
+    expect(res.body.created).toHaveLength(4);
+    expect(res.body.skipped).toEqual(['mithila.v2.haldiMehndi']);
+    expect(await Event.countDocuments({ templateKey: 'mithila.v2.haldiMehndi' })).toBe(1);
+    expect(await Event.countDocuments({})).toBe(5);
+    // The failed first try left nothing behind: only the 4 new events have albums.
+    expect(await eventAlbums(owner.weddingId)).toHaveLength(4);
+  });
+
+  it('keeps events with the first version’s keys and still adds the 5 new ones', async () => {
+    const owner = await withWedding();
+    await Event.create({
+      weddingId: owner.weddingId,
+      name: 'Haldi',
+      date: '2027-02-25',
+      startTime: '10:00',
+      needsDetails: true,
+      templateKey: 'mithila.haldi',
+      createdBy: owner.weddingId,
+      updatedBy: owner.weddingId,
+    });
+    const res = await owner.post('/api/events/template/mithila');
+    expect(res.status).toBe(201);
+    expect(res.body.created).toHaveLength(5);
+    expect(res.body.skipped).toEqual([]);
     expect(await Event.countDocuments({ templateKey: 'mithila.haldi' })).toBe(1);
-    expect(await Event.countDocuments({})).toBe(11);
-    // The failed first try left nothing behind: only the 10 new events have albums.
-    expect(await eventAlbums(owner.weddingId)).toHaveLength(10);
+    expect(await Event.countDocuments({})).toBe(6);
   });
 
   it('adds nothing when the template does not fit under 30 events', async () => {
     const owner = await withWedding();
     await Event.insertMany(
-      Array.from({ length: 25 }, (_, n) => ({
+      Array.from({ length: 26 }, (_, n) => ({
         weddingId: owner.weddingId,
         name: `Event ${n + 1}`,
         date: '2027-02-20',
@@ -314,7 +337,7 @@ describe('POST /api/events/template/mithila', () => {
     const res = await owner.post('/api/events/template/mithila');
     expect(res.status).toBe(422);
     expect(res.body.error.code).toBe('LIMIT_REACHED');
-    expect(await Event.countDocuments({})).toBe(25);
+    expect(await Event.countDocuments({})).toBe(26);
   });
 });
 
@@ -322,7 +345,7 @@ describe('POST /api/events/:id/duplicate', () => {
   it('copies details and schedule into "(copy)", without the template key, with its own album', async () => {
     const owner = await withWedding();
     await owner.post('/api/events/template/mithila');
-    const source = await Event.findOne({ templateKey: 'mithila.haldi' }).lean();
+    const source = await Event.findOne({ templateKey: 'mithila.v2.haldiMehndi' }).lean();
     await owner.put(`/api/events/${source?._id.toString()}/schedule`, {
       items: [{ time: '10:00', title: 'Guests arrive' }],
     });
@@ -330,13 +353,15 @@ describe('POST /api/events/:id/duplicate', () => {
     const res = await owner.post(`/api/events/${source?._id.toString()}/duplicate`);
     expect(res.status).toBe(201);
     expect(res.body).toMatchObject({
-      name: 'Haldi (copy)',
-      description: 'Turmeric ceremony before the wedding',
+      name: 'Haldi and Mehndi (copy)',
+      description: 'Turmeric ceremony and henna application before the wedding',
       needsDetails: true,
       schedule: [{ time: '10:00', title: 'Guests arrive' }],
     });
     expect(res.body.templateKey).toBeUndefined();
-    expect((await Album.findOne({ eventId: res.body.id }).lean())?.name).toBe('Haldi (copy)');
+    expect((await Album.findOne({ eventId: res.body.id }).lean())?.name).toBe(
+      'Haldi and Mehndi (copy)',
+    );
   });
 
   it('cuts a long name without splitting an emoji', async () => {

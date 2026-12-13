@@ -13,7 +13,7 @@ import {
   createEventSchema,
   EVENT,
   LIMITS,
-  MITHILA_TEMPLATE,
+  usuallyHeldAtFor,
   WEDDING,
   type Event,
 } from '@mmm/shared';
@@ -71,9 +71,7 @@ export function EventFormPanel({
   // The event as it was when the panel opened. The changes are worked out against it, so the 30-second refresh
   // of the page never makes the panel send a value back that someone else just changed.
   const [original] = useState(event);
-  const usuallyHeldAt = original?.templateKey
-    ? MITHILA_TEMPLATE.find((entry) => entry.key === original.templateKey)?.usuallyHeldAt
-    : undefined;
+  const usuallyHeldAt = original?.templateKey ? usuallyHeldAtFor(original.templateKey) : undefined;
 
   const form = useForm<EventFormValues>({
     resolver,

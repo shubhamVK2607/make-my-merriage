@@ -48,6 +48,17 @@ export const envSchema = z.object({
   PHOTO_LIMIT_PER_WEDDING: wholeNumber(1000),
   PHOTO_DAILY_LIMIT_PER_DEVICE: wholeNumber(100),
   SENTRY_DSN: optionalUrl,
+  // Google Maps Embed API key for the event map. Public by design (the browser needs it), restricted by website in
+  // Google Cloud. Empty means no map: the Venue card keeps its picture. Only letters, numbers, - and _ are allowed,
+  // so a pasted quote or space is caught at startup. The message never repeats the value.
+  GOOGLE_MAPS_EMBED_KEY: z.preprocess(
+    blankToUndefined,
+    z
+      .string()
+      .trim()
+      .regex(/^[A-Za-z0-9_-]+$/, 'must contain only letters, numbers, - and _')
+      .optional(),
+  ),
 });
 
 export type Env = z.infer<typeof envSchema>;

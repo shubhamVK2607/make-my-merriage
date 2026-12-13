@@ -57,7 +57,7 @@ describe('createEventSchema', () => {
       address: '  ',
       endTime: '',
       needsDetails: true,
-      templateKey: 'mithila.haldi',
+      templateKey: 'mithila.v2.haldiMehndi',
       weddingId: '65f1a2b3c4d5e6f708192a3b',
     });
     expect(parsed).toEqual(valid);

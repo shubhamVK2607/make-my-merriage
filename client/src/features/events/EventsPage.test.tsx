@@ -1,14 +1,24 @@
-// The events list and the Add event panel with the real route list (plan events.md section 8, stage B1).
-// The API is a fake, so each state from the Stitch frames can be shown on purpose.
+// The events list (grid of cards, journey strip, card menu) and the Add event panel with the real route list
+// (plan events.md section 8, stage B1). The API is a fake, so each state can be shown on purpose.
+// "Today" is fixed to 20 February 2027 (India), so the "in N days" chips and the past events are stable.
 import { LIMITS, MITHILA_TEMPLATE, type Event, type Me, type Wedding } from '@mmm/shared';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getMe } from '@/features/auth/api';
 import { getDashboard } from '@/features/dashboard/api';
-import { applyMithilaTemplate, createEvent, listEvents } from '@/features/events/api';
+import { DASHBOARD_QUERY_KEY } from '@/features/dashboard/queryKey';
+import {
+  applyMithilaTemplate,
+  createEvent,
+  deleteEvent,
+  duplicateEvent,
+  getEvent,
+  listEvents,
+  updateEvent,
+} from '@/features/events/api';
 import { getWedding } from '@/features/wedding/api';
 import { ApiError } from '@/lib/apiFetch';
 import { routes } from '@/routes/router';
@@ -26,10 +36,17 @@ vi.mock('@/features/events/api', () => ({
   createEvent: vi.fn(),
   updateEvent: vi.fn(),
   applyMithilaTemplate: vi.fn(),
+  duplicateEvent: vi.fn(),
+  deleteEvent: vi.fn(),
+  getEvent: vi.fn(),
 }));
 const listMock = vi.mocked(listEvents);
 const createMock = vi.mocked(createEvent);
 const templateMock = vi.mocked(applyMithilaTemplate);
+const duplicateMock = vi.mocked(duplicateEvent);
+const deleteMock = vi.mocked(deleteEvent);
+const getEventMock = vi.mocked(getEvent);
+const updateMock = vi.mocked(updateEvent);
 
 const me: Me = {
   user: { id: 'u1', name: 'Riya Sharma', email: 'riya@example.com', emailVerified: false },
@@ -77,6 +94,47 @@ const templateEvents = (): Event[] =>
     }),
   );
 
+/** Today is 20 February 2027: Sagun has passed, the others are coming. Two events need details. */
+function sampleEvents(): Event[] {
+  const items = Array.from({ length: 5 }, (_, n) => ({
+    id: `i${n + 1}`,
+    time: `${String(9 + n).padStart(2, '0')}:00`,
+    title: `Item ${n + 1}`,
+  }));
+  return [
+    makeEvent({ id: 'sagun', name: 'Sagun', date: '2027-02-15', startTime: '10:00' }),
+    makeEvent({
+      id: 'tilak',
+      name: 'Tilak',
+      date: '2027-02-24',
+      startTime: '16:00',
+      endTime: '19:00',
+      venueName: 'Maurya Hotel, Patna',
+      schedule: items,
+    }),
+    makeEvent({
+      id: 'haldi',
+      name: 'Haldi',
+      date: '2027-02-25',
+      startTime: '10:00',
+      needsDetails: true,
+    }),
+    makeEvent({
+      id: 'mehndi',
+      name: 'Mehndi',
+      date: '2027-02-25',
+      startTime: '16:00',
+      needsDetails: true,
+    }),
+    makeEvent({ id: 'wedding', name: 'Wedding day', date: '2027-02-27', startTime: '10:00' }),
+  ];
+}
+
+/** Queries inside the card of the event with this name. */
+function cardOf(name: string) {
+  return within(screen.getByRole('heading', { name }).closest('article') as HTMLElement);
+}
+
 function renderEvents() {
   const router = createMemoryRouter(routes, { initialEntries: ['/app/events'] });
   const queryClient = new QueryClient({
@@ -87,7 +145,7 @@ function renderEvents() {
       <RouterProvider router={router} />
     </QueryClientProvider>,
   );
-  return router;
+  return { router, queryClient };
 }
 
 const serverError = () => new ApiError(500, { code: 'SERVER_ERROR', message: 'Boom' });
@@ -95,51 +153,145 @@ const headerButton = (name: string) =>
   screen.getAllByRole('button', { name })[0] as HTMLButtonElement;
 
 beforeEach(() => {
+  // Only the date is fixed: timers, promises and animations keep running.
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2027-02-20T06:30:00Z'));
   vi.mocked(getMe).mockReset().mockResolvedValue(me);
   vi.mocked(getWedding).mockReset().mockResolvedValue(wedding);
   vi.mocked(getDashboard).mockImplementation(() => new Promise(() => undefined));
   listMock.mockReset().mockResolvedValue([]);
   createMock.mockReset();
   templateMock.mockReset();
+  duplicateMock.mockReset();
+  deleteMock.mockReset();
+  getEventMock.mockReset();
+  updateMock.mockReset();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 describe('Events list', () => {
-  it('shows the skeleton, then the couple banner and the events grouped by date', async () => {
+  it('shows 6 pulsing cards while loading, then a plain header with no couple banner', async () => {
     let resolveList: (events: Event[]) => void = () => undefined;
     listMock.mockImplementation(() => new Promise<Event[]>((resolve) => (resolveList = resolve)));
     renderEvents();
 
-    expect(await screen.findByText('Loading events')).toBeTruthy();
-    resolveList([
-      makeEvent({
-        id: 'tilak',
-        name: 'Tilak',
-        date: '2027-02-24',
-        startTime: '16:00',
-        endTime: '19:00',
-        venueName: 'Maurya Hotel, Patna',
-      }),
-      makeEvent({ name: 'Haldi', date: '2027-02-25', startTime: '10:00' }),
-      makeEvent({ name: 'Mehndi', date: '2027-02-25', startTime: '16:00' }),
+    const loading = (await screen.findByText('Loading events')).closest(
+      '[role="status"]',
+    ) as HTMLElement;
+    expect(loading.querySelectorAll('[aria-hidden="true"] > div')).toHaveLength(6);
+
+    resolveList(sampleEvents());
+    expect(await screen.findByRole('heading', { name: 'Tilak' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Events', level: 1 })).toBeTruthy();
+    expect(screen.getByText('Every ceremony, in date order.')).toBeTruthy();
+    expect(screen.queryByText('Riya & Arjun')).toBeNull();
+    expect(screen.queryByText('27 February 2027 · Patna')).toBeNull();
+    expect(getWedding).not.toHaveBeenCalled();
+  });
+
+  it('shows a card for each event, in date order, with one link that opens the event', async () => {
+    listMock.mockResolvedValue(sampleEvents());
+    renderEvents();
+
+    await screen.findByRole('heading', { name: 'Tilak' });
+    const names = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
+    expect(names).toEqual(['Sagun', 'Tilak', 'Haldi', 'Mehndi', 'Wedding day']);
+
+    const tilak = cardOf('Tilak');
+    const links = tilak.getAllByRole('link');
+    expect(links).toHaveLength(1);
+    expect(links[0]?.getAttribute('href')).toBe('/app/events/tilak');
+    expect(tilak.getByText('24')).toBeTruthy();
+    expect(tilak.getByText('FEB · WEDNESDAY')).toBeTruthy();
+    expect(tilak.getByText('in 4 days')).toBeTruthy();
+    expect(tilak.getByText('4:00 PM – 7:00 PM')).toBeTruthy();
+    expect(tilak.getByText('Maurya Hotel, Patna')).toBeTruthy();
+    expect(tilak.queryByText('Needs details')).toBeNull();
+    expect(tilak.queryByText('Done')).toBeNull();
+
+    // Schedule preview: the first 3 items with their times, then "+2 more", and the footer count.
+    const preview = within(tilak.getByRole('list', { name: 'Schedule' }));
+    expect(preview.getAllByRole('listitem').map((li) => li.textContent)).toEqual([
+      '9:00 AMItem 1',
+      '10:00 AMItem 2',
+      '11:00 AMItem 3',
+      '+2 more',
     ]);
+    expect(tilak.getByText('5 schedule items')).toBeTruthy();
 
-    const first = await screen.findByRole('heading', { name: '24 February 2027' });
-    const second = screen.getByRole('heading', { name: '25 February 2027' });
-    const firstGroup = within(first.closest('li') as HTMLElement);
-    const secondGroup = within(second.closest('li') as HTMLElement);
+    // No venue, no schedule, and details missing.
+    const haldi = cardOf('Haldi');
+    expect(haldi.getByText('No venue yet')).toBeTruthy();
+    expect(haldi.getByText('No schedule yet')).toBeTruthy();
+    expect(haldi.getByText('0 schedule items')).toBeTruthy();
+    expect(haldi.getByText('Needs details')).toBeTruthy();
+    expect(haldi.getByText('in 5 days')).toBeTruthy();
+  });
 
-    const tilak = firstGroup.getByRole('link');
-    expect(tilak.getAttribute('href')).toBe('/app/events/tilak');
-    expect(within(tilak).getByText('4:00 PM – 7:00 PM')).toBeTruthy();
-    expect(within(tilak).getByText('Maurya Hotel, Patna')).toBeTruthy();
-    expect(secondGroup.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
-      'Haldi',
-      'Mehndi',
+  it('a past event has a "Done" chip and no countdown, and an event today says "Today"', async () => {
+    listMock.mockResolvedValue([
+      ...sampleEvents(),
+      makeEvent({ id: 'today', name: 'Dinner', date: '2027-02-20', startTime: '19:00' }),
     ]);
-    expect(secondGroup.getAllByText('No venue yet')).toHaveLength(2);
+    renderEvents();
 
-    expect(screen.getByText('Riya & Arjun')).toBeTruthy();
-    expect(screen.getByText('27 February 2027 · Patna')).toBeTruthy();
+    await screen.findByRole('heading', { name: 'Sagun' });
+    const sagun = cardOf('Sagun');
+    expect(sagun.getByText('Done')).toBeTruthy();
+    expect(sagun.queryByText(/^in \d+ days?$/)).toBeNull();
+    expect(sagun.getByText('FEB · MONDAY')).toBeTruthy();
+    expect(cardOf('Dinner').getByText('Today')).toBeTruthy();
+    expect(cardOf('Dinner').queryByText('Done')).toBeNull();
+  });
+
+  it('the journey strip has a dot for each date, the gaps, the days to go and the events needing details', async () => {
+    listMock.mockResolvedValue(sampleEvents());
+    renderEvents();
+
+    const strip = within(await screen.findByRole('region', { name: 'Event dates' }));
+    expect(strip.getByText('4 days to go')).toBeTruthy();
+    expect(strip.getByText('2 need details')).toBeTruthy();
+    // 15, 24, 25 and 27 February: three gaps. Two events share 25 February, so they share a dot.
+    expect(strip.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual([
+      'Go to the event on 15 Feb',
+      'Go to the event on 24 Feb',
+      'Go to the event on 25 Feb',
+      'Go to the event on 27 Feb',
+    ]);
+    expect(strip.getAllByText(/^\d+ days?$/).map((el) => el.textContent)).toEqual([
+      '9 days',
+      '1 day',
+      '2 days',
+    ]);
+  });
+
+  it('choosing a date scrolls to its card and highlights it for a moment', async () => {
+    listMock.mockResolvedValue(sampleEvents());
+    const scrollSpy = vi.fn();
+    Element.prototype.scrollIntoView = scrollSpy;
+    const user = userEvent.setup();
+    renderEvents();
+
+    await screen.findByRole('heading', { name: 'Haldi' });
+    await user.click(screen.getByRole('button', { name: 'Go to the event on 25 Feb' }));
+
+    const haldiCard = screen.getByRole('heading', { name: 'Haldi' }).closest('article');
+    expect(scrollSpy).toHaveBeenCalledTimes(1);
+    expect(scrollSpy.mock.contexts[0]).toBe(haldiCard);
+    // Both events on that date are highlighted, no others.
+    expect(haldiCard?.className).toContain('ring-burgundy/25');
+    expect(screen.getByRole('heading', { name: 'Mehndi' }).closest('article')?.className).toContain(
+      'ring-burgundy/25',
+    );
+    expect(
+      screen.getByRole('heading', { name: 'Tilak' }).closest('article')?.className,
+    ).not.toContain('ring-burgundy/25');
+    await waitFor(() => expect(haldiCard?.className).not.toContain('ring-burgundy/25'), {
+      timeout: 4000,
+    });
   });
 
   it('shows the load error, and Try again loads the list', async () => {
@@ -156,7 +308,7 @@ describe('Events list', () => {
     expect(screen.queryByText('Could not load events')).toBeNull();
   });
 
-  it('empty: the Mithila template adds 11 events, and a second run says they are all there', async () => {
+  it('empty: the Mithila template adds 5 events, and a second run says they are all there', async () => {
     const added = templateEvents();
     listMock.mockResolvedValueOnce([]).mockResolvedValue(added);
     templateMock.mockResolvedValueOnce({ created: added, skipped: [] });
@@ -167,9 +319,10 @@ describe('Events list', () => {
     expect(screen.getAllByRole('button', { name: 'Add event' })).toHaveLength(2);
     await user.click(screen.getByRole('button', { name: 'Use the Mithila template' }));
 
-    expect(await screen.findByText('11 events added')).toBeTruthy();
-    expect(await screen.findAllByText('Needs date and venue')).toHaveLength(11);
-    expect(screen.getByRole('heading', { name: 'Vidai' })).toBeTruthy();
+    expect(await screen.findByText('5 events added')).toBeTruthy();
+    expect(await screen.findAllByText('Needs details')).toHaveLength(5);
+    expect(screen.getByRole('heading', { name: 'Wedding day' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Sagun and Tilak' })).toBeTruthy();
 
     templateMock.mockResolvedValueOnce({
       created: [],
@@ -217,6 +370,8 @@ describe('Events list', () => {
     ).toBeTruthy();
     expect(headerButton('Add event').disabled).toBe(true);
     expect(headerButton('Add Mithila events').disabled).toBe(true);
+    // The Add card is gone too: the header button is the only "Add event" left.
+    expect(screen.getAllByRole('button', { name: 'Add event' })).toHaveLength(1);
   });
 });
 
@@ -303,5 +458,173 @@ describe('Add event panel', () => {
 
     await user.click(panel.getByRole('button', { name: 'Cancel' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+});
+
+describe('Add card', () => {
+  beforeEach(() => setReducedMotion(true));
+
+  it('ends the grid and opens the same Add event panel', async () => {
+    listMock.mockResolvedValue(sampleEvents());
+    const user = userEvent.setup();
+    renderEvents();
+
+    await screen.findByRole('heading', { name: 'Tilak' });
+    const items = screen.getAllByRole('listitem');
+    const addCard = within(items.at(-1) as HTMLElement).getByRole('button', { name: 'Add event' });
+    expect(addCard.className).toContain('border-dashed');
+
+    await user.click(addCard);
+    const panel = within(await screen.findByRole('dialog', { name: 'Add event' }));
+    expect((panel.getByLabelText('Name') as HTMLInputElement).value).toBe('');
+  });
+});
+
+describe('Event card menu', () => {
+  beforeEach(() => setReducedMotion(true));
+
+  const menuButton = (name: string) =>
+    screen.getByRole('button', { name: `Actions for ${name}` }) as HTMLButtonElement;
+
+  it('has Edit, Duplicate and Delete, and opening it does not open the event', async () => {
+    listMock.mockResolvedValue(sampleEvents());
+    const user = userEvent.setup();
+    const { router } = renderEvents();
+
+    await screen.findByRole('heading', { name: 'Haldi' });
+    await user.click(menuButton('Haldi'));
+
+    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
+      'Edit',
+      'Duplicate',
+      'Delete',
+    ]);
+    expect(router.state.location.pathname).toBe('/app/events');
+  });
+
+  it('Edit opens the existing edit panel with the event’s details', async () => {
+    listMock.mockResolvedValue(sampleEvents());
+    const user = userEvent.setup();
+    const { router } = renderEvents();
+
+    await screen.findByRole('heading', { name: 'Tilak' });
+    await user.click(menuButton('Tilak'));
+    await user.click(screen.getByRole('menuitem', { name: 'Edit' }));
+
+    const panel = within(await screen.findByRole('dialog', { name: 'Edit event' }));
+    expect((panel.getByLabelText('Name') as HTMLInputElement).value).toBe('Tilak');
+    expect((panel.getByLabelText('Venue name') as HTMLInputElement).value).toBe(
+      'Maurya Hotel, Patna',
+    );
+    expect(router.state.location.pathname).toBe('/app/events');
+  });
+
+  it('Duplicate calls the duplicate endpoint, refreshes the data and opens the copy', async () => {
+    const events = sampleEvents();
+    listMock.mockResolvedValue(events);
+    const copy = makeEvent({
+      id: 'copy1',
+      name: 'Tilak (copy)',
+      date: '2027-02-24',
+      startTime: '16:00',
+    });
+    duplicateMock.mockResolvedValue(copy);
+    getEventMock.mockResolvedValue(copy);
+    const user = userEvent.setup();
+    const { router, queryClient } = renderEvents();
+    const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
+
+    await screen.findByRole('heading', { name: 'Tilak' });
+    await user.click(menuButton('Tilak'));
+    await user.click(screen.getByRole('menuitem', { name: 'Duplicate' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/app/events/copy1'));
+    expect(duplicateMock).toHaveBeenCalledWith('tilak');
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['events'] });
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: DASHBOARD_QUERY_KEY });
+  });
+
+  it('Duplicate at the limit shows a red message and stays on the list', async () => {
+    listMock.mockResolvedValue(sampleEvents());
+    duplicateMock.mockRejectedValue(
+      new ApiError(422, {
+        code: 'LIMIT_REACHED',
+        message: 'Limit',
+        details: { resource: 'events', limit: 30 },
+      }),
+    );
+    const user = userEvent.setup();
+    const { router } = renderEvents();
+
+    await screen.findByRole('heading', { name: 'Tilak' });
+    await user.click(menuButton('Tilak'));
+    await user.click(screen.getByRole('menuitem', { name: 'Duplicate' }));
+
+    expect(
+      await screen.findByText(
+        'You can add up to 30 events. Remove an event to duplicate this one.',
+      ),
+    ).toBeTruthy();
+    expect(router.state.location.pathname).toBe('/app/events');
+  });
+
+  it('Delete asks first, then deletes and refreshes the events and the dashboard', async () => {
+    const events = sampleEvents();
+    listMock
+      .mockResolvedValueOnce(events)
+      .mockResolvedValue(events.filter((e) => e.id !== 'haldi'));
+    deleteMock.mockResolvedValue(undefined);
+    const user = userEvent.setup();
+    const { queryClient } = renderEvents();
+    const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
+
+    await screen.findByRole('heading', { name: 'Haldi' });
+    await user.click(menuButton('Haldi'));
+    await user.click(screen.getByRole('menuitem', { name: 'Delete' }));
+
+    const dialog = within(await screen.findByRole('dialog', { name: 'Delete Haldi?' }));
+    expect(deleteMock).not.toHaveBeenCalled();
+    await user.click(dialog.getByRole('button', { name: 'Delete event' }));
+
+    await waitFor(() => expect(screen.queryByRole('heading', { name: 'Haldi' })).toBeNull());
+    expect(deleteMock).toHaveBeenCalledWith('haldi');
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['events'] });
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: DASHBOARD_QUERY_KEY });
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(screen.getByRole('heading', { name: 'Mehndi' })).toBeTruthy();
+  });
+
+  it('Cancel in the delete dialog keeps the event and deletes nothing', async () => {
+    listMock.mockResolvedValue(sampleEvents());
+    const user = userEvent.setup();
+    renderEvents();
+
+    await screen.findByRole('heading', { name: 'Haldi' });
+    await user.click(menuButton('Haldi'));
+    await user.click(screen.getByRole('menuitem', { name: 'Delete' }));
+    const dialog = within(await screen.findByRole('dialog', { name: 'Delete Haldi?' }));
+    await user.click(dialog.getByRole('button', { name: 'Cancel' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(deleteMock).not.toHaveBeenCalled();
+    expect(screen.getByRole('heading', { name: 'Haldi' })).toBeTruthy();
+  });
+
+  it('works with the keyboard: Enter opens it, the arrows move, Enter chooses, Escape closes', async () => {
+    listMock.mockResolvedValue(sampleEvents());
+    const user = userEvent.setup();
+    const { router } = renderEvents();
+
+    await screen.findByRole('heading', { name: 'Haldi' });
+    menuButton('Haldi').focus();
+    await user.keyboard('{Enter}');
+    expect(document.activeElement).toBe(screen.getByRole('menuitem', { name: 'Edit' }));
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('menu')).toBeNull();
+    expect(document.activeElement).toBe(menuButton('Haldi'));
+
+    await user.keyboard('{Enter}{ArrowDown}{ArrowDown}{Enter}');
+    expect(await screen.findByRole('dialog', { name: 'Delete Haldi?' })).toBeTruthy();
+    expect(router.state.location.pathname).toBe('/app/events');
   });
 });

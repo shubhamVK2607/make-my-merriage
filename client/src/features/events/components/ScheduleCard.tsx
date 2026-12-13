@@ -107,7 +107,7 @@ export function ScheduleCard({ event, onGone }: { event: Event; onGone: () => vo
   return (
     <section
       aria-labelledby="schedule-title"
-      className="rounded-xl border border-card-border bg-white p-6 shadow-sm"
+      className="min-w-0 rounded-xl border border-card-border bg-white p-6 shadow-sm"
     >
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">

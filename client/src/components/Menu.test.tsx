@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Menu } from './Menu';
 
 function setup() {
@@ -87,6 +87,36 @@ describe('Menu', () => {
 
     await user.click(screen.getByRole('menuitem', { name: 'Second' }));
 
+    expect(screen.queryByRole('menu')).toBeNull();
+    expect(document.activeElement).toBe(button);
+  });
+});
+
+describe('Menu actions', () => {
+  it('an action item runs its function once, closes the menu and keeps focus on the button', async () => {
+    const user = userEvent.setup();
+    const onEdit = vi.fn();
+    const onDelete = vi.fn();
+    render(
+      <MemoryRouter>
+        <Menu
+          trigger="..."
+          buttonLabel="Actions"
+          items={[
+            { label: 'Edit', onSelect: onEdit },
+            { label: 'Delete', onSelect: onDelete, tone: 'danger' },
+          ]}
+        />
+      </MemoryRouter>,
+    );
+    const button = screen.getByRole('button', { name: 'Actions' });
+    await user.click(button);
+    expect(screen.getByRole('menuitem', { name: 'Delete' }).className).toContain('text-error-dark');
+
+    await user.keyboard('{ArrowDown}{Enter}');
+
+    expect(onDelete).toHaveBeenCalledTimes(1);
+    expect(onEdit).not.toHaveBeenCalled();
     expect(screen.queryByRole('menu')).toBeNull();
     expect(document.activeElement).toBe(button);
   });

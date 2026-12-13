@@ -4,7 +4,7 @@
 import { useTranslation } from 'react-i18next';
 import { Alert } from '@/components/Alert';
 import { useMe } from '@/features/auth/hooks/useMe';
-import { capitaliseWords } from '@/lib/format';
+import { capitaliseWords, firstWord } from '@/lib/format';
 import { DashboardHeader } from './components/DashboardHeader';
 import { DashboardSkeleton } from './components/DashboardSkeleton';
 import { InvitationsCard } from './components/InvitationsCard';
@@ -15,11 +15,6 @@ import { TasksCard } from './components/TasksCard';
 import { BudgetCard } from './components/BudgetCard';
 import { UpcomingEvents } from './components/UpcomingEvents';
 import { useDashboard } from './hooks/useDashboard';
-
-/** "Riya Sharma" gives "Riya". */
-function firstWord(name: string): string {
-  return name.trim().split(/\s+/)[0] ?? name;
-}
 
 export function DashboardPage() {
   const { t } = useTranslation();

@@ -1,4 +1,4 @@
-// The events list while it loads (four pulsing cards), when it fails (red circle and Try again), and when the
+// The events list while it loads (six pulsing cards in the shape of the event cards), when it fails (red circle and Try again), and when the
 // wedding has no events yet (calendar circle, the template and Add event buttons). From the Stitch frames
 // "Events - Loading", "Events - Load error" and "Events - Empty".
 import { CalendarDays, CircleAlert, Plus, RotateCw } from 'lucide-react';
@@ -9,19 +9,16 @@ import { busyPrimaryButton, busySecondaryButton, primaryButton, secondaryButton 
 export function EventsSkeleton() {
   const { t } = useTranslation();
   return (
-    <div role="status" className="space-y-4">
+    <div role="status" className="@container">
       <span className="sr-only">{t('events.state.loading')}</span>
       <div
         aria-hidden="true"
-        className="h-4 w-40 rounded bg-stone-muted motion-safe:animate-pulse"
-      />
-      {[0, 1, 2, 3].map((n) => (
-        <div
-          key={n}
-          aria-hidden="true"
-          className="h-[106px] rounded-xl bg-stone-muted motion-safe:animate-pulse"
-        />
-      ))}
+        className="grid gap-6 @min-[480px]:grid-cols-2 @min-[720px]:grid-cols-3"
+      >
+        {[0, 1, 2, 3, 4, 5].map((n) => (
+          <div key={n} className="h-[22rem] rounded-xl bg-stone-muted motion-safe:animate-pulse" />
+        ))}
+      </div>
     </div>
   );
 }

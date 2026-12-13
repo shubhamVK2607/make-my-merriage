@@ -17,6 +17,9 @@ export const logger = pino({
       '*.token',
       '*.email',
       '*.phone',
+      // The Google Maps key is public by design, but it never goes into logs.
+      '*.googleMapsEmbedKey',
+      '*.GOOGLE_MAPS_EMBED_KEY',
     ],
     censor: '[redacted]',
   },

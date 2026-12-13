@@ -203,6 +203,14 @@ export interface TemplateResult {
   skipped: string[];
 }
 
+/**
+ * GET /api/config: settings the browser needs. Not listed in the API document (docs/decisions.md). Logged-in
+ * users only. `googleMapsEmbedKey` is `null` when the server has no key; the map then stays a picture.
+ */
+export interface AppConfig {
+  googleMapsEmbedKey: string | null;
+}
+
 /** GET /health (API document section 14). Not in the standard error shape. */
 export type HealthResponse =
   { status: 'ok'; db: 'ok'; time: DateTime } | { status: 'degraded'; db: 'down' };

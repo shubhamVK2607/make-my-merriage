@@ -1,6 +1,7 @@
-// One event at /app/events/:id (plan events.md 2.4, Stitch "Event detail" frames): the back link, then one white
-// card with the burgundy hero and the info cards, then the schedule card. Edit opens the same side panel as Add
-// event; Delete asks first; Duplicate makes "Haldi (copy)" and opens it.
+// One event at /app/events/:id (plan events.md 2.4, owner's change after the final design): the back link, a white
+// header card (name, description, Edit / Duplicate / Delete, chips), then two columns of equal height: the Schedule
+// card on the left and the Venue card on the right (one column on small screens). Edit opens the same side panel
+// as Add event; Delete asks first; Duplicate makes "Haldi (copy)" and opens it.
 // States: the skeleton while loading, the error card (as on the list) when it cannot be read, and "Event not
 // found" for a deleted event, another wedding's event or an address with no real id. The event is read again
 // every 30 seconds and on tab focus (useEvent).
@@ -14,11 +15,11 @@ import { ApiError } from '@/lib/apiFetch';
 import { DeleteEventDialog } from './components/DeleteEventDialog';
 import { EventDetailSkeleton } from './components/EventDetailSkeleton';
 import { EventFormPanel } from './components/EventFormPanel';
-import { EventHero } from './components/EventHero';
+import { EventHeader } from './components/EventHeader';
 import { EventNotFound } from './components/EventNotFound';
 import { LoadErrorCard } from './components/EventsStates';
-import { InfoCards } from './components/InfoCards';
 import { ScheduleCard } from './components/ScheduleCard';
+import { VenueCard } from './components/VenueCard';
 import { isEventNotFound, useEvent } from './hooks/useEvent';
 import { useDuplicateEvent } from './hooks/useDuplicateEvent';
 import { focusRing } from './styles';
@@ -95,31 +96,29 @@ function EventView({ event, onGone }: { event: Event; onGone: () => void }) {
     <div className="max-w-[1120px] space-y-6">
       <BackLink />
 
-      <section
-        aria-label={t('events.detail.label')}
-        className="space-y-6 rounded-xl border border-card-border bg-white p-6 shadow-sm"
-      >
-        <EventHero
-          event={event}
-          onEdit={() => {
-            setDuplicateNote(null);
-            setPanel((current) => ({ key: (current?.key ?? 0) + 1, open: true }));
-          }}
-          onDuplicate={() => void duplicateEvent()}
-          onDelete={() => setDeleteOpen(true)}
-          duplicating={duplicate.isPending}
-        />
-        {duplicateNote && (
-          <Alert tone="error">
-            {duplicateNote === 'limit'
-              ? t('events.detail.duplicateLimit', { limit: LIMITS.eventsPerWedding })
-              : t('events.detail.duplicateFailed')}
-          </Alert>
-        )}
-        <InfoCards event={event} />
-      </section>
+      <EventHeader
+        event={event}
+        onEdit={() => {
+          setDuplicateNote(null);
+          setPanel((current) => ({ key: (current?.key ?? 0) + 1, open: true }));
+        }}
+        onDuplicate={() => void duplicateEvent()}
+        onDelete={() => setDeleteOpen(true)}
+        duplicating={duplicate.isPending}
+      />
+      {duplicateNote && (
+        <Alert tone="error">
+          {duplicateNote === 'limit'
+            ? t('events.detail.duplicateLimit', { limit: LIMITS.eventsPerWedding })
+            : t('events.detail.duplicateFailed')}
+        </Alert>
+      )}
 
-      <ScheduleCard event={event} onGone={onGone} />
+      {/* Both cards are grid items, so they end at the same height. */}
+      <div className="grid items-stretch gap-6 desktop:grid-cols-[minmax(0,1fr)_minmax(0,360px)]">
+        <ScheduleCard event={event} onGone={onGone} />
+        <VenueCard event={event} />
+      </div>
 
       {panel && (
         <EventFormPanel
